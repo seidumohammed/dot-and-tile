@@ -1,0 +1,53 @@
+import { Link } from "react-router";
+import type { Card } from "../api.server";
+import { cedis } from "../money";
+import { Picture } from "./Picture";
+
+type Props = {
+  products: Card[];
+  /** What to call each card. Leave out the part the page heading already says. */
+  title?: "name" | "kind" | "pattern";
+  /** Cards in a row on wide screens. */
+  across?: 3 | 4 | 5;
+};
+
+/** Open the product in the colour on the card, when that is not its usual first colour. */
+function address({ slug, colours, picture }: Card) {
+  const usual = picture.colour === null || picture.colour === colours[0]?.slug;
+  return `/products/${slug}${usual ? "" : `?colour=${picture.colour}`}`;
+}
+
+export function ProductGrid({ products, title = "name", across = 4 }: Props) {
+  return (
+    <ul className={`grid grid-${across}`}>
+      {products.map((product) => (
+        <li key={product.slug} className="card">
+          <Link to={address(product)} prefetch="intent">
+            <Picture
+              name={product.picture.name}
+              alt=""
+              sizes={`(min-width: 1240px) ${Math.round(1200 / across)}px, (min-width: 760px) ${Math.round(100 / across)}vw, 50vw`}
+            />
+            <span className="card-name">
+              {product[title]}
+              {title !== "name" && (
+                <span className="unseen">
+                  {title === "kind" ? ` in ${product.pattern}` : ` ${product.kind}`}
+                </span>
+              )}
+            </span>
+          </Link>
+          <p className="card-facts">
+            <span className="price">
+              {product.has_price_range && "From "}
+              {cedis(product.lowest_price)}
+            </span>
+            {product.colours.length > 1 && <span>{product.colours.length} colours</span>}
+          </p>
+          {product.availability === "low" && <p className="tag tag-low">Only a few left</p>}
+          {product.availability === "sold_out" && <p className="tag">Sold out</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}

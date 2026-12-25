@@ -1,0 +1,40 @@
+{
+  "name": "dot-tile-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "react-router dev --host 127.0.0.1",
+    "build": "react-router build",
+    "start": "node server.js",
+    "check": "react-router typegen && tsc --noEmit",
+    "test": "vitest run",
+    "types": "openapi-typescript ../server/openapi.json -o app/schema.d.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@react-router/express": "^7.18.8",
+    "@react-router/node": "^7.18.8",
+    "compression": "^1.8.2",
+    "express": "^4.22.3",
+    "isbot": "^5.2.6",
+    "openapi-fetch": "^0.17.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.8"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^7.18.8",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "5.9",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,59 @@
+"""The Dot & Tile API."""
+
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app import catalogue, listing, schemas
+from app.db import get_session
+
+app = FastAPI(
+    title="Dot & Tile",
+    version="0.1.0",
+    # Short names make the generated TypeScript types easy to read.
+    generate_unique_id_function=lambda route: route.name,
+)
+
+Database = Annotated[Session, Depends(get_session)]
+Wanted = Annotated[schemas.Filters, Query()]
+MISSING = {404: {"description": "There is no such page"}}
+
+
+def found[T](page: T | None) -> T:
+    if page is None:
+        raise HTTPException(404, "There is no such page")
+    return page
+
+
+@app.get("/healthz", include_in_schema=False)
+def healthz() -> dict[str, str]:
+    """Say the app is up. Leaves the database asleep on purpose."""
+    return {"status": "ok"}
+
+
+@app.get("/api/menu")
+def read_menu(session: Database) -> schemas.CatalogueOut:
+    return catalogue.menu(session)
+
+
+@app.get("/api/products")
+def read_products(session: Database, filters: Wanted) -> schemas.Listing:
+    return listing.find(session, filters)
+
+
+@app.get("/api/products/{slug}", responses=MISSING)
+def read_product(slug: str, session: Database) -> schemas.ProductOut:
+    return found(catalogue.product_page(session, slug))
+
+
+@app.get("/api/categories/{slug}", responses=MISSING)
+def read_category(
+    slug: str, session: Database, filters: Wanted
+) -> schemas.CategoryPage:
+    return found(listing.category_page(session, slug, filters))
+
+
+@app.get("/api/patterns/{slug}", responses=MISSING)
+def read_pattern(slug: str, session: Database) -> schemas.PatternPage:
+    return found(catalogue.pattern_page(session, slug))

@@ -1,0 +1,9 @@
+**/.env
+**/.git
+**/node_modules
+**/build
+**/__pycache__
+**/.react-router
+**/.venv
+web/public/pictures
+docs

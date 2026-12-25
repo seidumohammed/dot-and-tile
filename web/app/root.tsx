@@ -1,0 +1,125 @@
+import figtree from "@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2?url";
+import familjen from "@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url";
+import "@fontsource-variable/familjen-grotesk";
+import "@fontsource-variable/figtree";
+import type { ReactNode } from "react";
+import {
+  isRouteErrorResponse,
+  Link,
+  Links,
+  Meta,
+  NavLink,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useRouteLoaderData,
+} from "react-router";
+import type { Route } from "./+types/root";
+import { loadMenu, origin } from "./api.server";
+import { SearchBox } from "./components/SearchBox";
+import "./app.css";
+
+export const links: Route.LinksFunction = () => [
+  { rel: "icon", href: "/icon.svg", type: "image/svg+xml" },
+  ...[figtree, familjen].map((href) => ({
+    rel: "preload",
+    href,
+    as: "font",
+    type: "font/woff2",
+    crossOrigin: "anonymous" as const,
+  })),
+];
+
+export async function loader() {
+  return { ...(await loadMenu()), origin };
+}
+
+export const headers: Route.HeadersFunction = () => ({
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  // A made-up shop should not turn up in searches as a real one, unless we decide so.
+  ...(process.env.ALLOW_INDEXING === "true" ? {} : { "X-Robots-Tag": "noindex" }),
+});
+
+// The menu is the same on every page, so moving between pages does not fetch it again.
+export const shouldRevalidate = () => false;
+
+export function Layout({ children }: { children: ReactNode }) {
+  // Missing when the API is down. The page still needs its header then.
+  const menu = useRouteLoaderData<typeof loader>("root");
+  return (
+    <html lang="en-GB">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <Meta />
+        <Links />
+      </head>
+      <body>
+        <a className="skip" href="#main">
+          Skip to the main part
+        </a>
+        <header className="top">
+          <Link className="logo" to="/">
+            <svg viewBox="0 0 44 20" aria-hidden="true">
+              <circle cx="10" cy="10" r="10" />
+              <rect x="24" width="20" height="20" />
+            </svg>
+            Dot &amp; Tile
+          </Link>
+          <SearchBox />
+          <nav aria-label="Shop">
+            <ul>
+              {menu?.categories.map(({ slug, name }) => (
+                <li key={slug}>
+                  <NavLink to={`/shop/${slug}`} prefetch="intent">
+                    {name}
+                  </NavLink>
+                </li>
+              ))}
+              <li>
+                <NavLink to="/shop" end prefetch="intent">
+                  All
+                </NavLink>
+              </li>
+            </ul>
+          </nav>
+        </header>
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
+        <footer className="bottom">
+          <p>
+            Dot &amp; Tile is a made-up shop, built as a portfolio project. Nothing here is really
+            for sale.
+          </p>
+        </footer>
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+export default function App() {
+  return <Outlet />;
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const missing = isRouteErrorResponse(error) && error.status === 404;
+  return (
+    <div className="page message">
+      <title>{missing ? "Page not found | Dot & Tile" : "Something went wrong | Dot & Tile"}</title>
+      <h1>{missing ? "We can’t find that page" : "The shop is not answering"}</h1>
+      <p>
+        {missing
+          ? "It may have moved, or the address may have a typing mistake."
+          : "This is our fault, not yours. Wait a minute, then load the page again."}
+      </p>
+      <Link className="button" to="/shop" reloadDocument={!missing}>
+        See everything we make
+      </Link>
+    </div>
+  );
+}
