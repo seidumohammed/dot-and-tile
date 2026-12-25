@@ -11,6 +11,18 @@ Never paste a password or connection string into a chat, an issue or a file in t
 3. **Render.** Choose **New**, then **Blueprint**, and pick the repository. Render reads `render.yaml` and asks for `DATABASE_URL`. Paste the Neon connection string there. If Render asks for a card or shows a price, stop and check that the plan is **Free**.
 4. **Wait for the first start.** It creates the tables and fills the shop. Later starts leave the data alone.
 
+## Using SnapDeploy instead of Render
+
+Do steps 1 and 2 above, then:
+
+1. In SnapDeploy, create a container from the GitHub repository, on the `main` branch. It finds the `Dockerfile` by itself. Choose the free size.
+2. Add `DATABASE_URL`, `DEMO_MODE` and `ALLOW_INDEXING` from the table below. Do not add `PORT`, because SnapDeploy sets it.
+3. If it asks for a health check address, use `/healthz`.
+4. Deploy, and copy the address it gives you.
+5. Add `SITE_URL` with that address, starting with `https://` and with no slash at the end, then deploy again. Shared links and the sitemap need it.
+
+Its free plan allows 100 running hours a month across all containers and 5 deploys in 12 hours, and failed builds count. See [its deployment guide](https://snapdeploy.dev/docs/deployment).
+
 ## Check it
 
 - `/healthz` answers `{"status":"ok"}`.
@@ -31,4 +43,4 @@ Never paste a password or connection string into a chat, an issue or a file in t
 | `DATABASE_URL` | from Neon | The database |
 | `DEMO_MODE` | `true` | Lets an empty shop be filled with made-up products |
 | `ALLOW_INDEXING` | `false` | Asks search engines to leave the shop out. The shop is made up, so this is off until you decide otherwise |
-| `SITE_URL` | not set | Only needed with your own domain. Render supplies its own address |
+| `SITE_URL` | not set | Needed on SnapDeploy, or with your own domain. Render supplies its own address |

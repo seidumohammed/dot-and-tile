@@ -11,8 +11,11 @@ export type Product = components["schemas"]["ProductOut"];
 export const API = process.env.API_URL ?? "http://127.0.0.1:8050";
 export const api = createClient<paths>({ baseUrl: API });
 
-/** Stop waiting after five seconds, so a slow API cannot hold a shopper's page open. */
-export const patience = () => ({ signal: AbortSignal.timeout(5000) });
+/**
+ * Stop waiting after ten seconds, so a slow API cannot hold a page open for ever. The free
+ * database sleeps when idle, and the first visitor waits while it wakes.
+ */
+export const patience = () => ({ signal: AbortSignal.timeout(10_000) });
 
 /** Return the page data, or stop with the right error page. */
 export async function load<T>(

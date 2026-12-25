@@ -13,7 +13,8 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8050 --no-access-log &
 python - <<'PY'
 import sys, time, urllib.request
 
-for _ in range(60):
+# Two minutes, because a free server has only part of a processor.
+for _ in range(240):
     try:
         urllib.request.urlopen("http://127.0.0.1:8050/healthz", timeout=1)
         sys.exit(0)

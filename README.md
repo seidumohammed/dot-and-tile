@@ -4,7 +4,9 @@ A full online shop for everyday things printed with its own patterns. Shoppers c
 
 It is a portfolio project. The shop, its products and its stock are made up, and no real money moves.
 
-**Status:** stages 1 and 2 of 8 are built, and the first live version is being prepared. The basket, checkout and staff area come later. See [PLAN.md](PLAN.md).
+**Live shop:** [dot-and-tile.onrender.com](https://dot-and-tile.onrender.com). It sleeps when nobody visits, so the first page can take about a minute.
+
+**Status:** stages 1 and 2 of 8 are built. The basket, checkout and staff area come later. See [PLAN.md](PLAN.md).
 
 ## What works now
 

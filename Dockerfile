@@ -32,4 +32,6 @@ COPY --from=web /shop/web/build web/build
 COPY --from=web /shop/web/package.json /shop/web/server.js web/
 RUN useradd --system shop
 USER shop
+# Used when the host does not choose a port with PORT.
+EXPOSE 10000
 CMD ["bash", "scripts/start.sh"]

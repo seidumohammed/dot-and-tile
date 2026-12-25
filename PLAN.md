@@ -1,6 +1,6 @@
 # Dot & Tile: full online shop
 
-Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 and 2 are built. The first live version waits for hosting accounts.
+Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 and 2 are built. The shop went live on 25 December 2026.
 
 Dot & Tile is a made-up shop that sells everyday things printed with its own patterns: cushions, tote bags, mugs, T-shirts, notebooks and posters. Shoppers can choose a product first, or choose a pattern first and see it on everything. Staff run the whole shop from a private area.
 
