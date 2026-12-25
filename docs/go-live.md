@@ -40,6 +40,17 @@ The shop was built and tested with a stand-in for Paystack, so step 4 is the fir
 
 If Paystack's messages cannot reach the shop, orders still complete, because the shop also asks Paystack itself.
 
+## The staff area
+
+Set up email first, because the owner's email has to be confirmed.
+
+1. In Render, open the shop's **Environment** page and add `OWNER_EMAIL` with the email you want to use as the owner.
+2. Once the new version is live, create an account with that email, or sign in if you have one. Open the link the shop emails you.
+3. Your account page now has **Open the staff area**.
+4. Add other people under **Team**. They need a confirmed account first. Give each person the smallest role that covers their work.
+
+Use a long password that you use nowhere else, because this account can see every customer's address. `OWNER_EMAIL` does nothing once the shop has an owner, so you can remove it afterwards.
+
 ## Before real people sign up
 
 - Add `CONTACT_EMAIL`, so people have someone to write to.
@@ -79,6 +90,7 @@ Its free plan allows 100 running hours a month across all containers and 5 deplo
 | `DATABASE_URL` | from Neon | The database |
 | `DEMO_MODE` | `true` | Lets an empty shop be filled with sample products |
 | `ALLOW_INDEXING` | `false` | Asks search engines to leave the shop out. Leave it off until the shop can take orders |
+| `OWNER_EMAIL` | your email | Makes that account the first owner, once its email is confirmed |
 | `BREVO_API_KEY` | from Brevo | Sends password reset emails. Without it, the shop says it cannot send email |
 | `MAIL_FROM` | your sender address | The address emails come from. Brevo must have verified it |
 | `CONTACT_EMAIL` | your public address | Shown on the privacy page for questions and requests |

@@ -163,7 +163,9 @@ def account_for(session: Session, key: str | None) -> models.Account | None:
             models.SignIn.key_hash == hash_key(key),
             models.SignIn.expires_at > func.now(),
         )
-        .options(joinedload(models.SignIn.account))
+        .options(
+            joinedload(models.SignIn.account).joinedload(models.Account.staff)
+        )
     )
     return found.account if found else None
 
@@ -335,6 +337,10 @@ def delete_account(
     The database deletes what the account owns. Orders stay without a
     name, because they explain where stock and money went.
     """
+    if account.staff:
+        raise ShopperError(
+            "form", "Ask an owner to take you off the team first."
+        )
     check_own_password(session, account, password, "password")
     orders.forget(session, account)
     session.execute(

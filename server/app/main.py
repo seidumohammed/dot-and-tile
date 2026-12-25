@@ -4,15 +4,17 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
 
 from app import (
+    backstage,
     buying,
     catalogue,
     listing,
     paystack,
+    pictures,
     private,
     schemas,
     worker,
@@ -40,6 +42,7 @@ app.add_exception_handler(ShopperError, answer_problem)
 app.add_exception_handler(RequestValidationError, answer_bad_input)
 app.include_router(private.router)
 app.include_router(buying.router)
+app.include_router(backstage.router)
 
 Database = Annotated[Session, Depends(get_session)]
 Wanted = Annotated[schemas.Filters, Query()]
@@ -71,6 +74,16 @@ def read_products(session: Database, filters: Wanted) -> schemas.Listing:
 @app.get("/api/products/{slug}", responses=MISSING)
 def read_product(slug: str, session: Database) -> schemas.ProductOut:
     return found(catalogue.product_page(session, slug))
+
+
+@app.get(
+    "/api/pictures/{name}", include_in_schema=False, response_class=Response
+)
+def read_picture(name: str, session: Database) -> Response:
+    """Send a picture that staff uploaded."""
+    data = found(pictures.read(session, name))
+    kind = "image/jpeg" if name.endswith(".jpg") else "image/webp"
+    return Response(data, media_type=kind)
 
 
 @app.get("/api/categories/{slug}", responses=MISSING)

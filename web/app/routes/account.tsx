@@ -54,11 +54,18 @@ export default function Account({ loaderData, actionData }: Route.ComponentProps
           <h1>Your account</h1>
           <p className="lead">{me.email}</p>
         </div>
-        <Form method="post" action="/sign-out">
-          <button className="button button-quiet" type="submit">
-            Sign out
-          </button>
-        </Form>
+        <div className="form-end">
+          {me.role && (
+            <Link className="button" to="/staff">
+              Open the staff area
+            </Link>
+          )}
+          <Form method="post" action="/sign-out">
+            <button className="button button-quiet" type="submit">
+              Sign out
+            </button>
+          </Form>
+        </div>
       </div>
 
       {!me.confirmed && (

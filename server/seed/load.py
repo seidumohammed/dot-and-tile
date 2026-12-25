@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app import models
 from app.db import get_engine
+from app.products import sku_for
 from app.settings import get_settings
 from seed import catalogue
 
@@ -23,11 +24,6 @@ def colour_words(colour: str | None) -> str:
     if colour is None:
         return ""
     return f" on {catalogue.COLOURS[colour][0].lower()} cotton"
-
-
-def sku_for(product_slug: str, size: str, colour: str | None) -> str:
-    parts = (product_slug, size.replace(" ", ""), colour)
-    return "-".join(part for part in parts if part).upper()
 
 
 def opening_stock(chance: random.Random) -> int:

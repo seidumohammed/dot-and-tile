@@ -56,7 +56,7 @@ export type Me = components["schemas"]["Me"];
 /** Who is asking? A visitor with no cookies costs no database query. */
 export async function readMe(request: Request): Promise<Me> {
   const headers = await keysFrom(request);
-  if (Object.keys(headers).length === 0) return { email: null, confirmed: false, basket_count: 0, wished: [] };
+  if (Object.keys(headers).length === 0) return { email: null, confirmed: false, role: null, basket_count: 0, wished: [] };
   return load(api.GET("/api/me", { headers, ...patience() }));
 }
 
@@ -104,7 +104,7 @@ export async function membersOnly(request: Request): Promise<{ me: Me; headers: 
   return { me, headers: await keysFrom(request) };
 }
 
-const here = (request: Request) => {
+export const here = (request: Request) => {
   const { pathname, search } = new URL(request.url);
   return pathname + search;
 };

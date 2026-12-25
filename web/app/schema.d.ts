@@ -389,6 +389,404 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/staff/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Staff Me
+         * @description Say who is asking, even when the password is needed again.
+         */
+        get: operations["read_staff_me"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prove It Is Me */
+        post: operations["prove_it_is_me"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Staff Home */
+        get: operations["read_staff_home"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Shelf */
+        get: operations["read_shelf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Staff Order */
+        get: operations["read_staff_order"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Order */
+        post: operations["move_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Stock */
+        get: operations["read_stock"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/stock/{sku}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Stock Card */
+        get: operations["read_stock_card"];
+        put?: never;
+        /** Change Stock */
+        post: operations["change_stock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Staff Products */
+        get: operations["read_staff_products"];
+        put?: never;
+        /** Add Product */
+        post: operations["add_product"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/product-help": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Product Help */
+        get: operations["read_product_help"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/kinds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Kind */
+        post: operations["add_kind"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/products/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Staff Product */
+        get: operations["read_staff_product"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/products/{slug}/listed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Listed */
+        put: operations["set_listed"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/products/{slug}/words": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Words */
+        put: operations["set_words"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/products/{slug}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Version */
+        post: operations["add_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/versions/{sku}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Price */
+        put: operations["set_price"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/versions/{sku}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Version */
+        delete: operations["remove_version"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/products/{slug}/pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Picture */
+        post: operations["add_picture"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/pictures/{picture_id}/first": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Show Picture First */
+        put: operations["show_picture_first"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/pictures/{picture_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Picture */
+        delete: operations["remove_picture"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Team */
+        get: operations["read_team"];
+        put?: never;
+        /** Add To Team */
+        post: operations["add_to_team"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/team/{account_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Change Role */
+        put: operations["change_role"];
+        post?: never;
+        /** Remove From Team */
+        delete: operations["remove_from_team"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Activity */
+        get: operations["read_activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/menu": {
         parameters: {
             query?: never;
@@ -482,6 +880,29 @@ export interface components {
         AccountDeletion: {
             /** Password */
             password: string;
+        };
+        /** ActivityOut */
+        ActivityOut: {
+            /** Who */
+            who: string | null;
+            /** Subject */
+            subject: string;
+            /** Path */
+            path: string;
+            /** Detail */
+            detail: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** ActivityPage */
+        ActivityPage: {
+            /** Lines */
+            lines: components["schemas"]["ActivityOut"][];
+            /** More */
+            more: boolean;
         };
         /** AddressIn */
         AddressIn: {
@@ -632,6 +1053,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Choice */
+        Choice: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+        };
         /** ColourOut */
         ColourOut: {
             /** Slug */
@@ -671,6 +1099,11 @@ export interface components {
             /** Key */
             key: string;
         };
+        /** Listed */
+        Listed: {
+            /** Is Listed */
+            is_listed: boolean;
+        };
         /** Listing */
         Listing: {
             /** Products */
@@ -682,6 +1115,11 @@ export interface components {
             /** Corrected */
             corrected: string | null;
         };
+        /** Made */
+        Made: {
+            /** Slug */
+            slug: string;
+        };
         /**
          * Me
          * @description What the top of every page shows.
@@ -691,10 +1129,90 @@ export interface components {
             email: string | null;
             /** Confirmed */
             confirmed: boolean;
+            role: components["schemas"]["Role"] | null;
             /** Basket Count */
             basket_count: number;
             /** Wished */
             wished: string[];
+        };
+        /** MemberIn */
+        MemberIn: {
+            /** Email */
+            email: string;
+            role: components["schemas"]["Role"];
+        };
+        /** MemberOut */
+        MemberOut: {
+            /** Id */
+            id: number;
+            /** Email */
+            email: string;
+            role: components["schemas"]["Role"];
+            /**
+             * Added At
+             * Format: date-time
+             */
+            added_at: string;
+            /** Is Me */
+            is_me: boolean;
+        };
+        /** Move */
+        Move: {
+            seen: components["schemas"]["OrderStatus"];
+            to: components["schemas"]["OrderStatus"];
+        };
+        /** MovementOut */
+        MovementOut: {
+            /** Change */
+            change: number;
+            /** Reason */
+            reason: string;
+            /** Note */
+            note: string;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** NewKind */
+        NewKind: {
+            /** Name */
+            name: string;
+            /** Category */
+            category: string;
+            /** Description */
+            description: string;
+            /** Details */
+            details: string;
+        };
+        /** NewProduct */
+        NewProduct: {
+            /** Kind */
+            kind: string;
+            /** Pattern */
+            pattern: string;
+        };
+        /** NewProductHelp */
+        NewProductHelp: {
+            /** Kinds */
+            kinds: components["schemas"]["Choice"][];
+            /** Patterns */
+            patterns: components["schemas"]["Choice"][];
+            /** Categories */
+            categories: components["schemas"]["Choice"][];
+        };
+        /** NewVersion */
+        NewVersion: {
+            /** Size */
+            size: string;
+            /**
+             * Colour
+             * @default
+             */
+            colour: string;
+            /** Price */
+            price: number;
         };
         /**
          * Option
@@ -797,6 +1315,11 @@ export interface components {
             /** Pay Url */
             pay_url: string;
         };
+        /**
+         * OrderStatus
+         * @enum {string}
+         */
+        OrderStatus: "awaiting_payment" | "paid" | "packed" | "sent" | "delivered" | "cancelled" | "expired";
         /** PasswordChange */
         PasswordChange: {
             /** Current */
@@ -855,6 +1378,13 @@ export interface components {
             region: string;
             /** Digital Address */
             digital_address: string;
+        };
+        /** PriceChange */
+        PriceChange: {
+            /** Price */
+            price: number;
+            /** Seen */
+            seen: number;
         };
         /**
          * Problems
@@ -919,6 +1449,11 @@ export interface components {
             /** Also In Pattern */
             also_in_pattern: components["schemas"]["ProductCard"][];
         };
+        /** Proof */
+        Proof: {
+            /** Password */
+            password: string;
+        };
         /** ResetRequest */
         ResetRequest: {
             /** Email */
@@ -930,6 +1465,15 @@ export interface components {
             key: string;
             /** New */
             new: string;
+        };
+        /**
+         * Role
+         * @enum {string}
+         */
+        Role: "owner" | "packer" | "editor";
+        /** RoleIn */
+        RoleIn: {
+            role: components["schemas"]["Role"];
         };
         /** SignIn */
         SignIn: {
@@ -944,6 +1488,220 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /** StaffHome */
+        StaffHome: {
+            /** To Pack */
+            to_pack: number | null;
+            /** To Send */
+            to_send: number | null;
+            /** On The Way */
+            on_the_way: number | null;
+            /** Sold Out */
+            sold_out: number;
+            /** Low */
+            low: number;
+            /** Hidden */
+            hidden: number;
+        };
+        /** StaffLine */
+        StaffLine: {
+            /** Product */
+            product: string;
+            /** Name */
+            name: string;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** Picture */
+            picture: string;
+            /** Price */
+            price: number;
+            /** Quantity */
+            quantity: number;
+            /** Total */
+            total: number;
+            /** Sku */
+            sku: string;
+        };
+        /** StaffMe */
+        StaffMe: {
+            /** Email */
+            email: string;
+            role: components["schemas"]["Role"];
+            /** Proved */
+            proved: boolean;
+        };
+        /** StaffOrder */
+        StaffOrder: {
+            /** Number */
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /**
+             * Placed At
+             * Format: date-time
+             */
+            placed_at: string;
+            /** Lines */
+            lines: components["schemas"]["StaffLine"][];
+            /** Delivery */
+            delivery: string;
+            /** Total */
+            total: number;
+            address: components["schemas"]["PostalAddress"] | null;
+            /** No Address */
+            no_address: ("account_deleted" | "not_needed") | null;
+            forward: components["schemas"]["OrderStatus"] | null;
+            back: components["schemas"]["OrderStatus"] | null;
+        };
+        /** StaffOrderCard */
+        StaffOrderCard: {
+            /** Number */
+            number: string;
+            status: components["schemas"]["OrderStatus"];
+            /**
+             * Placed At
+             * Format: date-time
+             */
+            placed_at: string;
+            /** Delivery */
+            delivery: string;
+            /** Region */
+            region: string;
+            /** Pieces */
+            pieces: number;
+        };
+        /** StaffOrderPage */
+        StaffOrderPage: {
+            /** Orders */
+            orders: components["schemas"]["StaffOrderCard"][];
+            /** More */
+            more: boolean;
+        };
+        /** StaffPicture */
+        StaffPicture: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Alt */
+            alt: string;
+            /** Colour */
+            colour: string;
+        };
+        /** StaffProduct */
+        StaffProduct: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Is Listed */
+            is_listed: boolean;
+            /** Kind */
+            kind: string;
+            /** Shared With */
+            shared_with: number;
+            /** Description */
+            description: string;
+            /** Details */
+            details: string;
+            /** Versions */
+            versions: components["schemas"]["StaffVersion"][];
+            /** Pictures */
+            pictures: components["schemas"]["StaffPicture"][];
+            /** Colours */
+            colours: components["schemas"]["ColourOut"][];
+        };
+        /** StaffProductCard */
+        StaffProductCard: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Is Listed */
+            is_listed: boolean;
+            /** Picture */
+            picture: string | null;
+            /** Versions */
+            versions: number;
+            /** On Hand */
+            on_hand: number;
+        };
+        /** StaffVersion */
+        StaffVersion: {
+            /** Sku */
+            sku: string;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** Price */
+            price: number;
+            /** On Hand */
+            on_hand: number;
+            /** Can Remove */
+            can_remove: boolean;
+        };
+        /** StockCard */
+        StockCard: {
+            /** Sku */
+            sku: string;
+            /** Product */
+            product: string;
+            /** Name */
+            name: string;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** On Hand */
+            on_hand: number;
+            /** Held */
+            held: number;
+            /** History */
+            history: components["schemas"]["MovementOut"][];
+        };
+        /** StockChange */
+        StockChange: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "received" | "damaged" | "counted";
+            /** Amount */
+            amount: number;
+            /** Seen */
+            seen: number;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** StockPage */
+        StockPage: {
+            /** Rows */
+            rows: components["schemas"]["StockRow"][];
+            /** More */
+            more: boolean;
+        };
+        /** StockRow */
+        StockRow: {
+            /** Sku */
+            sku: string;
+            /** Product */
+            product: string;
+            /** Name */
+            name: string;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** On Hand */
+            on_hand: number;
+            /** Held */
+            held: number;
         };
         /** VariantOut */
         VariantOut: {
@@ -962,6 +1720,13 @@ export interface components {
             availability: "in_stock" | "low" | "sold_out";
             /** Left */
             left: number | null;
+        };
+        /** Words */
+        Words: {
+            /** Description */
+            description: string;
+            /** Details */
+            details: string;
         };
     };
     responses: never;
@@ -1876,6 +2641,902 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_staff_me: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffMe"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    prove_it_is_me: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Proof"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_staff_home: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffHome"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_shelf: {
+        parameters: {
+            query?: {
+                status?: "paid" | "packed" | "sent" | "delivered";
+                find?: string;
+                page?: number;
+            };
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOrderPage"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_staff_order: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffOrder"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    move_order: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Move"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_stock: {
+        parameters: {
+            query?: {
+                find?: string;
+                only?: "" | "low" | "sold_out";
+                page?: number;
+            };
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockPage"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_stock_card: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                sku: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockCard"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    change_stock: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                sku: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_staff_products: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProductCard"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    add_product: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewProduct"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_product_help: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewProductHelp"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    add_kind: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewKind"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Made"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_staff_product: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffProduct"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    set_listed: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Listed"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    set_words: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Words"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    add_version: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NewVersion"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    set_price: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                sku: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PriceChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    remove_version: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                sku: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    add_picture: {
+        parameters: {
+            query?: {
+                alt?: string;
+                colour?: string;
+            };
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    show_picture_first: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    remove_picture: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_team: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberOut"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    add_to_team: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MemberIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    change_role: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    remove_from_team: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                account_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_activity: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityPage"];
+                };
             };
             /** @description Client Error */
             "4XX": {

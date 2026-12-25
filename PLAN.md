@@ -47,7 +47,7 @@ A product is one item in one pattern, such as "Tee in Harbour Grid". Under it ar
 | Background work | A job table in PostgreSQL | No second service to host, and a job is saved in the same transaction as the order it belongs to |
 | Payments | Paystack test mode | It serves Ghana directly. Stripe's own accounts do not appear to be open to Ghanaian businesses |
 | Pictures | Our own drawings, prepared as WebP files in several sizes | Small files, no licences |
-| Staff picture uploads | Kept outside the server, place chosen before stage 5 | Render's free servers lose their files whenever they restart or sleep |
+| Staff picture uploads | Kept in PostgreSQL, in three sizes | Render's free servers lose their files whenever they restart or sleep. The database needs no extra account, and browsers keep each file for a year |
 | Hosting | One Docker image on Render, database on Neon | One address keeps sign-in cookies simple |
 
 Prices are in Ghana cedis, stored as whole pesewas, and include tax. Exact versions are chosen when stage 1 starts.

@@ -21,6 +21,9 @@ services:
         sync: false
       - key: CONTACT_EMAIL
         sync: false
+      # The account with this email becomes the first owner of the staff area.
+      - key: OWNER_EMAIL
+        sync: false
       # Opens the checkout. Only a test key, which starts with sk_test_, is accepted.
       - key: PAYSTACK_SECRET_KEY
         sync: false

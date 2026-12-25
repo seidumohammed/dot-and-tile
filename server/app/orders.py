@@ -273,6 +273,19 @@ def status_now(session: Session, order: models.Order) -> OrderStatus:
     return order.status
 
 
+def line_out(line: models.OrderLine) -> schemas.OrderLineOut:
+    return schemas.OrderLineOut(
+        product=line.product,
+        name=line.name,
+        size=line.size,
+        colour=line.colour,
+        picture=line.picture,
+        price=line.price_pesewas,
+        quantity=line.quantity,
+        total=line.price_pesewas * line.quantity,
+    )
+
+
 def read(
     session: Session, account: models.Account, number: str
 ) -> schemas.OrderOut:
@@ -284,19 +297,7 @@ def read(
         status=status.value,
         placed_at=order.created_at,
         hold_until=order.hold_until,
-        lines=[
-            schemas.OrderLineOut(
-                product=line.product,
-                name=line.name,
-                size=line.size,
-                colour=line.colour,
-                picture=line.picture,
-                price=line.price_pesewas,
-                quantity=line.quantity,
-                total=line.price_pesewas * line.quantity,
-            )
-            for line in order.lines
-        ],
+        lines=[line_out(line) for line in order.lines],
         items=order.items_pesewas,
         delivery=order.delivery,
         delivery_price=order.delivery_pesewas,

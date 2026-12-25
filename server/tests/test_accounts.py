@@ -47,6 +47,7 @@ def test_signing_up_in_and_out(client, join_up):
     assert client.get("/api/me", headers=first).json() == {
         "email": "ama@example.com",
         "confirmed": False,
+        "role": None,
         "basket_count": 0,
         "wished": [],
     }
@@ -369,7 +370,7 @@ def test_deleting_an_account_leaves_nothing(client, join_up, inbox, session):
         for table in models.Base.metadata.sorted_tables
         if "account_id" in table.c
     ]
-    assert len(owned) == 6
+    assert len(owned) == 8
     for table in owned:
         owners = session.scalars(select(table.c.account_id)).all()
         assert set(owners) <= {kofis}, table.name

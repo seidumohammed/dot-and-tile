@@ -6,7 +6,7 @@ Shoppers can open real accounts and go through a full checkout. The products are
 
 **Live shop:** [dot-and-tile.onrender.com](https://dot-and-tile.onrender.com). It sleeps when nobody visits, so the first page can take about a minute.
 
-**Status:** stages 1 to 4 of 8 are built. The staff area comes next. The checkout opens once a Paystack test key is set, as the [go-live guide](docs/go-live.md) explains. See [PLAN.md](PLAN.md).
+**Status:** stages 1 to 5 of 8 are built. Order emails, returns and refunds come next. The checkout opens once a Paystack test key is set, as the [go-live guide](docs/go-live.md) explains. See [PLAN.md](PLAN.md).
 
 ## What works now
 
@@ -17,6 +17,7 @@ Shoppers can open real accounts and go through a full checkout. The products are
 - Accounts with saved addresses, a wish list, email confirmation, password reset and account deletion
 - A checkout with delivery choices, a 15-minute hold on the items, and payment through Paystack
 - Order pages, automatic refunds when a late payment cannot be used, and a check that all money adds up
+- A staff area for packing orders, counting stock, editing products and uploading pictures, with three roles and a log of every change
 - A privacy page that says what is kept, why and for how long
 - 46 products in 199 versions, each with its own price and stock count
 - A stock history that the database itself protects
@@ -77,7 +78,7 @@ You need Python 3.12, Node 22.12 or later, and PostgreSQL 15 or later.
    python scripts/fake_paystack.py
    ```
 
-5. Start the website in a third terminal, then open http://localhost:5680. The link that confirms your email appears in the API's log.
+5. Start the website in a third terminal, then open http://localhost:5680. The link that confirms your email appears in the API's log. To open the staff area, sign up as `owner@example.com`, the address in `.env`, and confirm it.
 
    ```
    cd web
@@ -89,14 +90,14 @@ You need Python 3.12, Node 22.12 or later, and PostgreSQL 15 or later.
 
 | Command | Folder | What it checks |
 |---|---|---|
-| `pytest` | `server` | The API, stock rules, accounts, baskets, orders, payments, and that migrations match the tables |
+| `pytest` | `server` | The API, stock rules, accounts, baskets, orders, payments, the staff area, and that migrations match the tables |
 | `ruff check .` | `server` | Python style, PEP 8 |
 | `python -m app.check_stock` | `server` | Every stock count equals the sum of its history |
 | `python -m app.check_money` | `server` | Every order's items, delivery, payment and refund add up |
 | `python ../scripts/rush.py` | `server` | 200 shoppers want 10 mugs at the same moment. It wipes the `_test` database it uses |
 | `npm run check` | `web` | Types |
 | `npm test` | `web` | Prices, choices, filters, stock messages, order words and safe redirects |
-| `python scripts/try_shop.py <address> <public address> <log command>` | top | A running shop, as a shopper with scripts off. With a command that prints the shop's log, it also buys something |
+| `python scripts/try_shop.py <address> <public address> <log command> <owner email>` | top | A running shop, as a shopper with scripts off. With a command that prints the shop's log, it also buys something. With the email in `OWNER_EMAIL`, it packs that order in the staff area. That part needs a new, empty shop |
 
 To try the production version, run `npm run build` and then `npm start` in `web`.
 
@@ -117,6 +118,11 @@ After changing what the API returns, run `python -m app.export_schema` in `serve
 - The shop accepts only test keys from Paystack. A live key leaves the checkout closed.
 - Deleting an account deletes everything it owns. Its orders stay for the accounts, without the name, phone number or address. A test checks every table.
 - The command that loads sample products refuses to touch a live database with customers in it.
+- Each staff page asks the database for the person's role on every visit, so someone who leaves the team is out at the next click. A test tries every staff address with every role, and fails if a new address has no rule.
+- The staff area asks for the password again after 12 hours, although a shopper stays signed in for 30 days.
+- The first owner is named in the server's settings and must confirm that email. After that only an owner can add people, and the last owner cannot be removed.
+- The database refuses to change or delete a line of the activity log.
+- An uploaded picture is opened, cropped and saved again as a new file. Anything hidden in the original, such as where a phone took the photo, is gone.
 - New shoppers confirm their email. The link works only while signed in to the same account, so clicking a link meant for a stranger's account does nothing.
 
 ## Measurements
@@ -131,12 +137,15 @@ Taken on a development laptop with the production build after the redesign. Each
 
 | Other measurements | Result |
 |---|---|
-| 200 shoppers buying 10 mugs at the same moment | 10 sold, 190 told it is gone, nothing refunded. Finished in 19 seconds |
+| 200 shoppers buying 10 mugs at the same moment | 10 sold, 190 told it is gone, nothing refunded. Finished in 14 to 19 seconds |
 | 400 pages, 20 requests at a time | All answered, about 46 a second |
 | 200 sign-ins, 20 at a time | All answered, about 26 a second |
 | Peak memory, website and API together | About 275 MB of the free server's 512 MB |
+| Memory to prepare an ordinary 12 megapixel photo | About 57 MB, one picture at a time |
 | One search of 46 products | About 10 ms |
 
 The rush ran on the same laptop, with the shoppers, the shop, the database and the stand-in for Paystack all sharing it. Its first run froze the shop: requests that held a database connection waited for a thread, while the threads waited for a connection. The fix and the reason are in `server/app/db.py`.
+
+Uploaded pictures are kept in PostgreSQL, because the free server loses its files whenever it restarts. That needs no other account and keeps pictures in the same backup as the products. Browsers keep each file for a year, so the database is rarely asked. A shop with thousands of photos would move them to file storage, and only `server/app/pictures.py` would change.
 
 Search reads a database view with no index, so it is never out of date. With thousands of products, the words would move to a table with an index, and the filters would move from Python into SQL.

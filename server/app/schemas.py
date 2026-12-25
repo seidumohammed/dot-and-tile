@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
+from app.models import Role
+
 Availability = Literal["in_stock", "low", "sold_out"]
 FilterName = Literal["category", "pattern", "colour", "size", "max_price"]
 
@@ -147,6 +149,8 @@ class Me(BaseModel):
     email: str | None
     # Has the shopper shown that the email is theirs?
     confirmed: bool
+    # Set for people who work in the shop.
+    role: Role | None
     basket_count: int
     # The addresses of saved products.
     wished: list[str]

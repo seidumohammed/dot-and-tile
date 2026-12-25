@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Header
 from sqlalchemy.orm import Session
 
-from app import accounts, baskets, mail, models, saved, schemas
+from app import accounts, baskets, mail, models, saved, schemas, team
 from app.db import get_session
 from app.problems import ShopperError
 
@@ -46,6 +46,7 @@ def read_me(
     return schemas.Me(
         email=account.email if account else None,
         confirmed=bool(account and account.confirmed_at),
+        role=team.role_of(session, account) if account else None,
         basket_count=baskets.count(session, account, basket),
         wished=saved.wished(session, account) if account else [],
     )

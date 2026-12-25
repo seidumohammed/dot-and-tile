@@ -79,6 +79,7 @@ jobs:
             -e PAYSTACK_PAGE=http://localhost:8051 \
             -e DATABASE_URL=postgresql://dot_tile:dev_dot_tile@db/dot_tile \
             -e DEMO_MODE=true -e MAIL_TO_LOG=true \
+            -e OWNER_EMAIL=boss@example.com \
             -e SITE_URL=https://shop.example shop
           for _ in $(seq 60); do
             curl -fs localhost:10000/healthz && break
@@ -88,7 +89,7 @@ jobs:
           curl -fs "localhost:10000/shop?q=cushon" | grep -q "Cushion in Night Bus"
           curl -fsI localhost:10000/pictures/mug-night-bus-800.webp
           python3 scripts/try_shop.py http://localhost:10000 https://shop.example \
-            "docker logs shop"
+            "docker logs shop" boss@example.com
           docker exec -w /shop/server shop python -m app.check_money
           docker exec -w /shop/server shop python -m app.check_stock
           docker stats --no-stream shop

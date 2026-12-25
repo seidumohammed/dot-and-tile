@@ -168,6 +168,20 @@ class Picture(Base):
     position: Mapped[int]
 
 
+class PictureFile(Base):
+    """One size of a picture that staff uploaded.
+
+    The free server loses its files whenever it restarts, so they are
+    kept here. Names are random and never used twice.
+    """
+
+    __tablename__ = "picture_file"
+
+    # Such as u-1f0c...-800.webp.
+    name: Mapped[str] = mapped_column(primary_key=True)
+    data: Mapped[bytes]
+
+
 class StockReason(enum.StrEnum):
     RECEIVED = "received"
     SOLD = "sold"
@@ -239,6 +253,67 @@ class Account(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
+    staff: Mapped["Staff | None"] = relationship(back_populates="account")
+
+
+class Role(enum.StrEnum):
+    OWNER = "owner"
+    # Packs orders and counts stock.
+    PACKER = "packer"
+    # Looks after products, prices and pictures.
+    EDITOR = "editor"
+
+
+class Staff(Base):
+    """An account that may open the staff area."""
+
+    __tablename__ = "staff"
+
+    # Not deleted with the account. Someone leaves the team first.
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id"), primary_key=True
+    )
+    role: Mapped[Role] = mapped_column(
+        Enum(
+            Role,
+            native_enum=False,
+            create_constraint=True,
+            name="role_known",
+            values_callable=lambda roles: [r.value for r in roles],
+            length=20,
+        )
+    )
+    added_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    account: Mapped[Account] = relationship(back_populates="staff")
+
+
+class Activity(Base):
+    """One thing that staff changed. Lines are only ever added.
+
+    Each is saved in the same transaction as the change. None may hold a
+    shopper's name, phone number or address.
+    """
+
+    __tablename__ = "activity"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Empty once that person has left and deleted their account.
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey("account.id", ondelete="SET NULL"), index=True
+    )
+    # What was changed, such as an order number, and its page.
+    subject: Mapped[str]
+    path: Mapped[str]
+    detail: Mapped[str]
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    account: Mapped[Account | None] = relationship()
+
 
 class SignIn(Base):
     """One signed-in browser. Deleting the row signs it out."""
@@ -252,6 +327,10 @@ class SignIn(Base):
     # The key itself is only in the shopper's cookie.
     key_hash: Mapped[str] = mapped_column(unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # When the password was last typed here. The staff area looks at it.
+    proved_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
     account: Mapped[Account] = relationship()
 

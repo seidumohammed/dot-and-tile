@@ -52,6 +52,13 @@ export default function Privacy({ loaderData: { contact } }: Route.ComponentProp
         cookies.
       </p>
 
+      <h2>Who sees it in the shop</h2>
+      <p>
+        Only people who pack orders, and the shop’s owners, can see your name, number and address
+        on an order. Once it is delivered, only owners can. We keep a list of what staff change,
+        without your details in it.
+      </p>
+
       <h2>Who else handles it</h2>
       <p>
         We do not sell your details. Four companies run parts of the shop for us: Render runs

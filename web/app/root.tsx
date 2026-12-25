@@ -13,12 +13,14 @@ import {
   Scripts,
   ScrollRestoration,
   type ShouldRevalidateFunctionArgs,
+  useLocation,
   useRouteLoaderData,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { loadMenu, origin } from "./api.server";
 import { Icon } from "./components/Icon";
 import { SearchBox } from "./components/SearchBox";
+import { StaffHeader } from "./components/StaffHeader";
 import { readMe } from "./visit.server";
 import "./app.css";
 
@@ -56,7 +58,8 @@ export const shouldRevalidate = ({ formMethod }: ShouldRevalidateFunctionArgs) =
 export function Layout({ children }: { children: ReactNode }) {
   // Missing when the API is down. The page still needs its header then.
   const menu = useRouteLoaderData<typeof loader>("root");
-  const count = menu?.me.basket_count ?? 0;
+  const inStaffArea = /^\/staff(\/|$)/.test(useLocation().pathname);
+  const atWork = inStaffArea && menu?.me.role;
   return (
     <html lang="en-GB">
       <head>
@@ -69,94 +72,109 @@ export function Layout({ children }: { children: ReactNode }) {
         <a className="skip" href="#main">
           Skip to the main part
         </a>
-        <header className="top">
-          <Link className="logo" to="/">
-            <svg viewBox="0 0 44 20" aria-hidden="true">
-              <circle cx="10" cy="10" r="10" />
-              <rect x="24" width="20" height="20" />
-            </svg>
-            Dot &amp; Tile
-          </Link>
-          <nav className="kinds" aria-label="Shop">
-            <ul>
-              {menu?.categories.map(({ slug, name }) => (
-                <li key={slug}>
-                  <NavLink to={`/shop/${slug}`} prefetch="intent">
-                    {name}
-                  </NavLink>
-                </li>
-              ))}
-              <li>
-                <NavLink to="/shop" end prefetch="intent">
-                  All
-                </NavLink>
-              </li>
-            </ul>
-          </nav>
-          <SearchBox />
-          <nav className="yours" aria-label="Yours">
-            <NavLink to={menu?.me.email ? "/account" : "/sign-in"}>
-              <Icon name="person" />
-              {menu?.me.email ? "Account" : "Sign in"}
-            </NavLink>
-            <NavLink to="/basket">
-              <Icon name="bag" />
-              Basket
-              {count > 0 && (
-                <span className="basket-count">
-                  {count}
-                  <span className="unseen">{count === 1 ? " item" : " items"}</span>
-                </span>
-              )}
-            </NavLink>
-          </nav>
-        </header>
+        {atWork ? <StaffHeader role={atWork} /> : <Header menu={menu} />}
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <footer className="bottom">
-          <div className="bottom-words">
-            <p className="bottom-name">Dot &amp; Tile</p>
-            <p>
-              We are getting ready to open. Until then payments are tests: no money moves and
-              nothing is sent.
-            </p>
-          </div>
-          <nav aria-labelledby="bottom-shop">
-            <h2 id="bottom-shop">Shop</h2>
-            <ul>
-              {menu?.categories.map(({ slug, name }) => (
-                <li key={slug}>
-                  <Link to={`/shop/${slug}`}>{name}</Link>
-                </li>
-              ))}
-              <li>
-                <Link to="/shop">Everything</Link>
-              </li>
-            </ul>
-          </nav>
-          <nav aria-labelledby="bottom-yours">
-            <h2 id="bottom-yours">Yours</h2>
-            <ul>
-              <li>
-                <Link to="/account">Account</Link>
-              </li>
-              <li>
-                <Link to="/wish-list">Wish list</Link>
-              </li>
-              <li>
-                <Link to="/basket">Basket</Link>
-              </li>
-              <li>
-                <Link to="/privacy">Privacy</Link>
-              </li>
-            </ul>
-          </nav>
-        </footer>
+        {!atWork && <Footer menu={menu} />}
         <ScrollRestoration />
         <Scripts />
       </body>
     </html>
+  );
+}
+
+type Menu = ReturnType<typeof useRouteLoaderData<typeof loader>>;
+
+function Header({ menu }: { menu: Menu }) {
+  const count = menu?.me.basket_count ?? 0;
+  return (
+    <header className="top">
+      <Link className="logo" to="/">
+        <svg viewBox="0 0 44 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="10" />
+          <rect x="24" width="20" height="20" />
+        </svg>
+        Dot &amp; Tile
+      </Link>
+      <nav className="kinds" aria-label="Shop">
+        <ul>
+          {menu?.categories.map(({ slug, name }) => (
+            <li key={slug}>
+              <NavLink to={`/shop/${slug}`} prefetch="intent">
+                {name}
+              </NavLink>
+            </li>
+          ))}
+          <li>
+            <NavLink to="/shop" end prefetch="intent">
+              All
+            </NavLink>
+          </li>
+        </ul>
+      </nav>
+      <SearchBox />
+      <nav className="yours" aria-label="Yours">
+        <NavLink to={menu?.me.email ? "/account" : "/sign-in"}>
+          <Icon name="person" />
+          {menu?.me.email ? "Account" : "Sign in"}
+        </NavLink>
+        <NavLink to="/basket">
+          <Icon name="bag" />
+          Basket
+          {count > 0 && (
+            <span className="basket-count">
+              {count}
+              <span className="unseen">{count === 1 ? " item" : " items"}</span>
+            </span>
+          )}
+        </NavLink>
+      </nav>
+    </header>
+  );
+}
+
+function Footer({ menu }: { menu: Menu }) {
+  return (
+    <footer className="bottom">
+      <div className="bottom-words">
+        <p className="bottom-name">Dot &amp; Tile</p>
+        <p>
+          We are getting ready to open. Until then payments are tests: no money moves and
+          nothing is sent.
+        </p>
+      </div>
+      <nav aria-labelledby="bottom-shop">
+        <h2 id="bottom-shop">Shop</h2>
+        <ul>
+          {menu?.categories.map(({ slug, name }) => (
+            <li key={slug}>
+              <Link to={`/shop/${slug}`}>{name}</Link>
+            </li>
+          ))}
+          <li>
+            <Link to="/shop">Everything</Link>
+          </li>
+        </ul>
+      </nav>
+      <nav aria-labelledby="bottom-yours">
+        <h2 id="bottom-yours">Yours</h2>
+        <ul>
+          <li>
+            <Link to="/account">Account</Link>
+          </li>
+          <li>
+            <Link to="/wish-list">Wish list</Link>
+          </li>
+          <li>
+            <Link to="/basket">Basket</Link>
+          </li>
+          <li>
+            <Link to="/privacy">Privacy</Link>
+          </li>
+        </ul>
+      </nav>
+    </footer>
   );
 }
 
@@ -165,7 +183,20 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const missing = isRouteErrorResponse(error) && error.status === 404;
+  const status = isRouteErrorResponse(error) ? error.status : 500;
+  if (status === 403) {
+    return (
+      <div className="page message">
+        <title>Not part of your role | Dot &amp; Tile</title>
+        <h1>This is not part of your role</h1>
+        <p>Ask an owner of the shop if you need it for your work.</p>
+        <Link className="button" to="/staff">
+          Back to the staff area
+        </Link>
+      </div>
+    );
+  }
+  const missing = status === 404;
   return (
     <div className="page message">
       <title>{missing ? "Page not found | Dot & Tile" : "Something went wrong | Dot & Tile"}</title>

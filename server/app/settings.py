@@ -26,6 +26,9 @@ class Settings(BaseSettings):
         "http://localhost:5680",
         validation_alias=AliasChoices("SITE_URL", "RENDER_EXTERNAL_URL"),
     )
+    # The account with this email, once confirmed, becomes the first
+    # owner. It does nothing when the shop has an owner.
+    owner_email: str = ""
     brevo_api_key: str = ""
     mail_from: str = ""
     # Writes emails to the log. For local work only, because anyone who
@@ -36,6 +39,11 @@ class Settings(BaseSettings):
     paystack_secret_key: str = ""
     # Tests point this at a stand-in.
     paystack_url: str = "https://api.paystack.co"
+
+    @field_validator("owner_email")
+    @classmethod
+    def lower_the_email(cls, email: str) -> str:
+        return email.strip().lower()
 
     @field_validator("site_url")
     @classmethod
