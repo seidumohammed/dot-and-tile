@@ -101,9 +101,11 @@ Before real money: real products, someone to print and deliver them, a verified 
 
 ## Design
 
-**Idea:** the shop is quiet and the patterns are loud. Pages are white with dark ink text. Strong colour comes from the products and from full-width strips of pattern.
+**Idea:** the shop is quiet and the patterns are loud. Pages are white with dark ink text. Strong colour comes from the products and from tiles of pattern.
 
-**The memorable part:** a pattern strip under the menu. Choosing a pattern there reprints every product on the page with it. The choice is part of the page address, so it can be shared, and it works without animation for people who turn motion off.
+**Dots and tiles:** the name sets the shapes. Pictures and patterns are square tiles. Things to press, such as buttons, sizes and the search box, are round.
+
+**The memorable part:** the front page is a wall of tiles that shows everything made in one pattern, with prices. Choosing another pattern reprints the whole wall. The choice is part of the page address, so it can be shared, and it works without animation for people who turn motion off.
 
 | Use | Colour | Contrast |
 |---|---|---|
@@ -123,17 +125,18 @@ All text colours pass the 4.5 to 1 accessibility minimum. Meaning is never shown
 
 ```
 +----------------------------------------------------------+
-| Dot & Tile    Cushions Bags Mugs Tees Paper   Search  Bag |
+| Dot & Tile  Cushions Bags Mugs Tees Paper  Search  Basket |
 +----------------------------------------------------------+
-| [ pattern ][ pattern ][ pattern ][ pattern ][ pattern ]  |
+|  Pick a pattern.          +-----------------+--------+   |
+|  Put it on something.     |                 |  tote  |   |
+|                           |     cushion     +--------+   |
+|  Pattern: Harbour Grid    |                 |  mug   |   |
+|  [][][][][][][][]         +--------+--------+--------+   |
+|  ( Shop Harbour Grid )    |  tee   |notebook| poster |   |
+|                           +--------+--------+--------+   |
 +----------------------------------------------------------+
-|  Pick a pattern.                 +--------------------+  |
-|  Put it on something.            |  cushion printed   |  |
-|  [ Shop all ]                    |  in the pattern    |  |
-|                                  +--------------------+  |
-+----------------------------------------------------------+
-|  [ tote ]      [ mug ]       [ notebook ]    [ poster ]  |
-|  GH₵ 85        GH₵ 60        GH₵ 45          GH₵ 70      |
+|  Shop by type:   five tiles                              |
+|  All patterns:   eight tiles, each with its story        |
 +----------------------------------------------------------+
 ```
 
@@ -141,22 +144,21 @@ All text colours pass the 4.5 to 1 accessibility minimum. Meaning is never shown
 
 ```
 +-----------------------------+----------------------------+
+|                             |  Shop / Tees               |
 |                             |  Tee in Harbour Grid       |
 |      large picture          |  GH₵ 140                   |
-|                             |  Pattern  [ ][ ][ ][ ]     |
-|                             |  Size     S  M  L  XL      |
-|  [ ] [ ] [ ] small pictures |  Only 3 left in M          |
-|                             |  [ Add to basket ]         |
+|                             |  Pattern  [][][][][][][][] |
+|                             |  Colour   ( ) ( ) ( )      |
+|                             |  Size     (S)(M)(L)(XL)    |
+|  [ ] [ ] small pictures     |  ( Add to basket )         |
 +-----------------------------+----------------------------+
-|  Details | Delivery and returns | Reviews                |
-+----------------------------------------------------------+
 |  Also in Harbour Grid:  mug   cushion   notebook         |
 +----------------------------------------------------------+
 ```
 
-On phones, the pattern strip scrolls sideways and "Add to basket" stays within reach at the bottom.
+On phones, "Add to basket" stays within reach at the bottom.
 
-**Staff area:** same colours and type, no pattern strips, compact tables. The first screen lists what needs doing: orders to pack, returns to decide, stock running low.
+**Staff area:** same colours and type, no patterns, compact tables. The first screen lists what needs doing: orders to pack, returns to decide, stock running low.
 
 ## Name
 

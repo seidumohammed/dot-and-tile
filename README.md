@@ -104,13 +104,13 @@ After changing what the API returns, run `python -m app.export_schema` in `serve
 
 ## Measurements
 
-Taken on a development laptop with the production build after stage 3. Each page was measured once, while other work was running.
+Taken on a development laptop with the production build after the redesign. Each page was measured once, while other work was running.
 
 | Page, on a simulated phone (Lighthouse) | Speed | Accessibility | Main content appears |
 |---|---|---|---|
-| Home | 94 | 100 | 2.7 s |
-| Everything | 94 | 100 | 2.8 s |
-| Product | 93 | 100 | 2.9 s |
+| Home | 93 | 100 | 2.9 s |
+| Everything | 92 | 100 | 3.2 s |
+| Product | 95 | 100 | 2.6 s |
 
 | Other measurements | Result |
 |---|---|

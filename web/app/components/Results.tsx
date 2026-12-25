@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import type { Listing } from "../api.server";
 import { clear, set, SORTS, toggle } from "../filters";
+import { tile } from "./PatternPicker";
 import { ProductGrid } from "./ProductGrid";
 
 const TITLES = {
@@ -95,6 +96,7 @@ export function Results({ listing, title = "name" }: Props) {
                       disabled={count === 0 && !checked}
                       onChange={() => go((now) => toggle(now, name, value))}
                     />
+                    {name === "pattern" && <span className="print-small" style={tile(value)} />}
                     {label} <span className="count">{count}</span>
                   </label>
                 );
@@ -194,7 +196,7 @@ export function Results({ listing, title = "name" }: Props) {
 
         {total > 0 ? (
           <div className={waiting ? "is-waiting" : undefined}>
-            <ProductGrid products={products} title={title} across={3} />
+            <ProductGrid products={products} title={title} across={4} />
           </div>
         ) : (
           <p className="empty">Nothing fits all of these filters. Remove one to see more.</p>

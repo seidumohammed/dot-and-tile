@@ -2,7 +2,7 @@ import { Link, type ShouldRevalidateFunctionArgs, useSearchParams } from "react-
 import { api, load, origin, patience, type Product } from "../api.server";
 import { findVariant, linkWith, priceText, readChoice, stockText } from "../choice";
 import { AddToBasket } from "../components/AddToBasket";
-import { PatternStrip } from "../components/PatternStrip";
+import { PatternPicker } from "../components/PatternPicker";
 import { Picture } from "../components/Picture";
 import { ProductGrid } from "../components/ProductGrid";
 import { SaveButton } from "../components/SaveButton";
@@ -77,118 +77,126 @@ export default function ProductPage({ loaderData: { product } }: Route.Component
   const option = { replace: true, preventScrollReset: true } as const;
 
   return (
-    <>
-      <PatternStrip
-        label={`${product.kind} in other patterns`}
-        chosen={product.pattern.slug}
-        items={product.patterns.map(({ slug, name, product: other }) => ({
-          slug,
-          name,
-          to: other && `/products/${other}${linkWith(search, {})}`,
-        }))}
-      />
-      <div className="page">
-        <div className="product">
-          <div className="product-pictures">
-            {shown && (
-              <Picture
-                key={shown.name}
-                name={shown.name}
-                alt={shown.alt}
-                sizes="(min-width: 1240px) 680px, (min-width: 760px) 56vw, 100vw"
-                first
-              />
-            )}
-            <ul className="thumbs" aria-label="Pictures">
-              {pictures.map((picture, i) => (
-                <li key={picture.name}>
-                  <Link
-                    to={linkWith(search, { view: i === 0 ? null : "close" }) || "?"}
-                    aria-current={picture === shown ? "true" : undefined}
-                    {...option}
-                  >
-                    <Picture name={picture.name} alt={picture.alt} sizes="80px" />
-                  </Link>
-                </li>
-              ))}
+    <div className="page">
+      <div className="product">
+        <div className="product-pictures">
+          {shown && (
+            <Picture
+              key={shown.name}
+              name={shown.name}
+              alt={shown.alt}
+              sizes="(min-width: 1240px) 680px, (min-width: 760px) 56vw, 100vw"
+              first
+            />
+          )}
+          <ul className="thumbs" aria-label="Pictures">
+            {pictures.map((picture, i) => (
+              <li key={picture.name}>
+                <Link
+                  to={linkWith(search, { view: i === 0 ? null : "close" }) || "?"}
+                  aria-current={picture === shown ? "true" : undefined}
+                  {...option}
+                >
+                  <Picture name={picture.name} alt={picture.alt} sizes="80px" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="product-words">
+          <p className="crumb">
+            <Link to="/shop">Shop</Link>
+            <span aria-hidden="true">/</span>
+            <Link to={`/shop/${product.category.slug}`}>{product.category.name}</Link>
+          </p>
+          <h1>{product.name}</h1>
+          <p className="price price-large">{priceText(product, choice)}</p>
+          <p>{product.description}</p>
+
+          <div className="options">
+            <h2>
+              Pattern: <span>{product.pattern.name}</span>
+            </h2>
+            <PatternPicker
+              label={`${product.kind} in other patterns`}
+              chosen={product.pattern.slug}
+              items={product.patterns.map(({ slug, name, product: other }) => ({
+                slug,
+                name,
+                to: other && `/products/${other}${linkWith(search, {})}`,
+              }))}
+            />
+          </div>
+
+          {colour && (
+            <div className="options">
+              <h2 id="colours">
+                Colour: <span>{colour.name}</span>
+              </h2>
+              <ul aria-labelledby="colours">
+                {product.colours.map(({ slug, name, swatch }) => (
+                  <li key={slug}>
+                    <Link
+                      className="swatch"
+                      to={linkWith(search, { colour: slug, view: null })}
+                      aria-current={slug === choice.colour ? "true" : undefined}
+                      {...option}
+                    >
+                      <span style={{ backgroundColor: swatch }} />
+                      {name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="options">
+            <h2 id="sizes">
+              {choice.size ? "Size: " : "Size"}
+              {choice.size && <span>{choice.size}</span>}
+            </h2>
+            <ul aria-labelledby="sizes">
+              {product.sizes.map((size) => {
+                const variant = findVariant(product, choice.colour, size);
+                const gone = !variant || variant.availability === "sold_out";
+                return (
+                  <li key={size}>
+                    <Link
+                      className={gone ? "size is-gone" : "size"}
+                      to={linkWith(search, { size })}
+                      aria-current={size === choice.size ? "true" : undefined}
+                      {...option}
+                    >
+                      {size}
+                      {gone && <span className="unseen"> (sold out)</span>}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
-          <div className="product-words">
-            <p className="crumb">
-              <Link to={`/shop/${product.category.slug}`}>{product.category.name}</Link>
-            </p>
-            <h1>{product.name}</h1>
-            <p className="price price-large">{priceText(product, choice)}</p>
-            <p>{product.description}</p>
+          <p className={`stock stock-${stock.tone}`} role="status">
+            {stock.text}
+          </p>
+          <AddToBasket product={product} choice={choice} />
+          <SaveButton slug={product.slug} name={product.name} />
 
-            {colour && (
-              <div className="options">
-                <h2 id="colours">
-                  Colour: <span>{colour.name}</span>
-                </h2>
-                <ul aria-labelledby="colours">
-                  {product.colours.map(({ slug, name, swatch }) => (
-                    <li key={slug}>
-                      <Link
-                        className="swatch"
-                        to={linkWith(search, { colour: slug, view: null })}
-                        aria-current={slug === choice.colour ? "true" : undefined}
-                        {...option}
-                      >
-                        <span style={{ backgroundColor: swatch }} />
-                        {name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="options">
-              <h2 id="sizes">
-                {choice.size ? "Size: " : "Size"}
-                {choice.size && <span>{choice.size}</span>}
-              </h2>
-              <ul aria-labelledby="sizes">
-                {product.sizes.map((size) => {
-                  const variant = findVariant(product, choice.colour, size);
-                  const gone = !variant || variant.availability === "sold_out";
-                  return (
-                    <li key={size}>
-                      <Link
-                        className={gone ? "size is-gone" : "size"}
-                        to={linkWith(search, { size })}
-                        aria-current={size === choice.size ? "true" : undefined}
-                        {...option}
-                      >
-                        {size}
-                        {gone && <span className="unseen"> (sold out)</span>}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <p className={`stock stock-${stock.tone}`} role="status">
-              {stock.text}
-            </p>
-            <AddToBasket product={product} choice={choice} />
-            <SaveButton slug={product.slug} name={product.name} />
-
+          <div className="product-facts">
             <h2>Good to know</h2>
             <p>{product.details}</p>
           </div>
         </div>
-
-        {product.also_in_pattern.length > 0 && (
-          <section aria-labelledby="also">
-            <h2 id="also">Also in {product.pattern.name}</h2>
-            <ProductGrid products={product.also_in_pattern} title="kind" across={5} />
-          </section>
-        )}
       </div>
-    </>
+
+      {product.also_in_pattern.length > 0 && (
+        <section aria-labelledby="also">
+          <h2 id="also">Also in {product.pattern.name}</h2>
+          <ProductGrid products={product.also_in_pattern} title="kind" across={5} />
+        </section>
+      )}
+    </div>
   );
 }

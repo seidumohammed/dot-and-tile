@@ -29,7 +29,7 @@ export function ProductGrid({ products, title = "name", across = 4, saving = fal
             <Picture
               name={product.picture.name}
               alt=""
-              sizes={`(min-width: 1240px) ${Math.round(1200 / across)}px, (min-width: 760px) ${Math.round(100 / across)}vw, 50vw`}
+              sizes={`(min-width: 1500px) ${Math.round(1400 / across)}px, (min-width: 760px) ${Math.round(100 / Math.min(across, 4))}vw, 50vw`}
             />
             <span className="card-name">
               {product[title]}
@@ -45,7 +45,14 @@ export function ProductGrid({ products, title = "name", across = 4, saving = fal
               {product.has_price_range && "From "}
               {cedis(product.lowest_price)}
             </span>
-            {product.colours.length > 1 && <span>{product.colours.length} colours</span>}
+            {product.colours.length > 1 && (
+              <span className="dots">
+                <span className="unseen">{product.colours.length} colours</span>
+                {product.colours.map(({ slug, swatch }) => (
+                  <span key={slug} style={{ backgroundColor: swatch }} />
+                ))}
+              </span>
+            )}
           </p>
           {product.availability === "low" && <p className="tag tag-low">Only a few left</p>}
           {product.availability === "sold_out" && <p className="tag">Sold out</p>}

@@ -17,6 +17,7 @@ import {
 } from "react-router";
 import type { Route } from "./+types/root";
 import { loadMenu, origin } from "./api.server";
+import { Icon } from "./components/Icon";
 import { SearchBox } from "./components/SearchBox";
 import { readMe } from "./visit.server";
 import "./app.css";
@@ -76,21 +77,6 @@ export function Layout({ children }: { children: ReactNode }) {
             </svg>
             Dot &amp; Tile
           </Link>
-          <SearchBox />
-          <nav className="yours" aria-label="Yours">
-            <NavLink to={menu?.me.email ? "/account" : "/sign-in"}>
-              {menu?.me.email ? "Account" : "Sign in"}
-            </NavLink>
-            <NavLink to="/basket">
-              Basket
-              {count > 0 && (
-                <span className="basket-count">
-                  {count}
-                  <span className="unseen">{count === 1 ? " item" : " items"}</span>
-                </span>
-              )}
-            </NavLink>
-          </nav>
           <nav className="kinds" aria-label="Shop">
             <ul>
               {menu?.categories.map(({ slug, name }) => (
@@ -107,16 +93,65 @@ export function Layout({ children }: { children: ReactNode }) {
               </li>
             </ul>
           </nav>
+          <SearchBox />
+          <nav className="yours" aria-label="Yours">
+            <NavLink to={menu?.me.email ? "/account" : "/sign-in"}>
+              <Icon name="person" />
+              {menu?.me.email ? "Account" : "Sign in"}
+            </NavLink>
+            <NavLink to="/basket">
+              <Icon name="bag" />
+              Basket
+              {count > 0 && (
+                <span className="basket-count">
+                  {count}
+                  <span className="unseen">{count === 1 ? " item" : " items"}</span>
+                </span>
+              )}
+            </NavLink>
+          </nav>
         </header>
         <main id="main" tabIndex={-1}>
           {children}
         </main>
         <footer className="bottom">
-          <p>
-            Dot &amp; Tile is getting ready to open. You can save a basket, but we do not take
-            orders or payments yet.
-          </p>
-          <Link to="/privacy">Privacy</Link>
+          <div className="bottom-words">
+            <p className="bottom-name">Dot &amp; Tile</p>
+            <p>
+              We are getting ready to open. You can save a basket, but we do not take orders or
+              payments yet.
+            </p>
+          </div>
+          <nav aria-labelledby="bottom-shop">
+            <h2 id="bottom-shop">Shop</h2>
+            <ul>
+              {menu?.categories.map(({ slug, name }) => (
+                <li key={slug}>
+                  <Link to={`/shop/${slug}`}>{name}</Link>
+                </li>
+              ))}
+              <li>
+                <Link to="/shop">Everything</Link>
+              </li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="bottom-yours">
+            <h2 id="bottom-yours">Yours</h2>
+            <ul>
+              <li>
+                <Link to="/account">Account</Link>
+              </li>
+              <li>
+                <Link to="/wish-list">Wish list</Link>
+              </li>
+              <li>
+                <Link to="/basket">Basket</Link>
+              </li>
+              <li>
+                <Link to="/privacy">Privacy</Link>
+              </li>
+            </ul>
+          </nav>
         </footer>
         <ScrollRestoration />
         <Scripts />
