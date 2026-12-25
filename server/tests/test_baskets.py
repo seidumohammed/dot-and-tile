@@ -66,7 +66,12 @@ class Shop:
 
 
 def test_looking_does_not_create_a_basket(shop, session):
-    assert shop.basket() == {"lines": [], "subtotal": 0, "ready": False}
+    assert shop.basket() == {
+        "lines": [],
+        "subtotal": 0,
+        "ready": False,
+        "can_check_out": False,
+    }
     assert session.scalar(select(func.count(models.Basket.id))) == 0
 
 

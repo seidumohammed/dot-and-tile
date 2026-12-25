@@ -15,7 +15,7 @@ export const api = createClient<paths>({ baseUrl: API });
  * Stop waiting after ten seconds, so a slow API cannot hold a page open for ever. The free
  * database sleeps when idle, and the first visitor waits while it wakes.
  */
-export const patience = () => ({ signal: AbortSignal.timeout(10_000) });
+export const patience = (time = 10_000) => ({ signal: AbortSignal.timeout(time) });
 
 /** Return the page data, or stop with the right error page. */
 export async function load<T>(

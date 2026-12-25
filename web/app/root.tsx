@@ -118,8 +118,8 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="bottom-words">
             <p className="bottom-name">Dot &amp; Tile</p>
             <p>
-              We are getting ready to open. You can save a basket, but we do not take orders or
-              payments yet.
+              We are getting ready to open. Until then payments are tests: no money moves and
+              nothing is sent.
             </p>
           </div>
           <nav aria-labelledby="bottom-shop">

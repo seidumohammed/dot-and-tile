@@ -22,7 +22,8 @@ function contentRules(nonce: string): string {
     "img-src 'self' data:",
     "object-src 'none'",
     "base-uri 'none'",
-    "form-action 'self'",
+    // The Pay button ends on Paystack's page.
+    `form-action 'self' ${process.env.PAYSTACK_PAGE ?? "https://checkout.paystack.com"}`,
     "frame-ancestors 'none'",
   ].join("; ");
 }

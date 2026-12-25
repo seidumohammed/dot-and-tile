@@ -1,6 +1,8 @@
 import { data, Form, Link } from "react-router";
 import { api, load, patience } from "../api.server";
 import { FormProblem } from "../components/Field";
+import { cedis } from "../money";
+import { day, STATE } from "../orders";
 import { privateHeaders, privatePage } from "../private";
 import { field, membersOnly, send, type Problems } from "../visit.server";
 import type { Route } from "./+types/account";
@@ -10,10 +12,11 @@ export const meta: Route.MetaFunction = () => privatePage("Your account");
 
 export async function loader({ request }: Route.LoaderArgs) {
   const { me, headers } = await membersOnly(request);
-  return {
-    me,
-    addresses: await load(api.GET("/api/addresses", { headers, ...patience() })),
-  };
+  const [addresses, orders] = await Promise.all([
+    load(api.GET("/api/addresses", { headers, ...patience() })),
+    load(api.GET("/api/orders", { headers, ...patience() })),
+  ]);
+  return { me, addresses, orders };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -42,7 +45,7 @@ export async function action({ request }: Route.ActionArgs) {
 }
 
 export default function Account({ loaderData, actionData }: Route.ComponentProps) {
-  const { me, addresses } = loaderData;
+  const { me, addresses, orders } = loaderData;
   const result: { problems?: Problems; sent?: boolean; unsent?: string } = actionData ?? {};
   return (
     <div className="page">
@@ -76,6 +79,21 @@ export default function Account({ loaderData, actionData }: Route.ComponentProps
           )}
         </section>
       )}
+
+      <section aria-labelledby="orders">
+        <h2 id="orders">Orders</h2>
+        {orders.length === 0 && <p className="after">You have not ordered anything yet.</p>}
+        <ul className="orders">
+          {orders.map((order) => (
+            <li key={order.number}>
+              <Link to={`/orders/${order.number}`}>{order.number}</Link>
+              <span>{day(order.placed_at)}</span>
+              <span>{STATE[order.status]}</span>
+              <span className="price">{cedis(order.total)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section aria-labelledby="addresses">
         <h2 id="addresses">Addresses</h2>

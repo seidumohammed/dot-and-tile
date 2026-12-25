@@ -10,7 +10,7 @@ from sqlalchemy import Select, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session, selectinload
 
-from app import accounts, catalogue, models, schemas
+from app import accounts, catalogue, models, paystack, schemas
 from app.problems import ShopperError
 
 KEEP_GUEST_BASKET = timedelta(days=60)
@@ -58,7 +58,36 @@ def start_guest_basket(session: Session) -> tuple[models.Basket, str]:
     return basket, key
 
 
-def variant_on_sale(session: Session, sku: str) -> models.Variant:
+def own_holds(
+    session: Session, account: models.Account | None
+) -> dict[int, int]:
+    """Return what the shopper's own unpaid order is holding.
+
+    Those items are free to the shopper, though to nobody else. Without
+    this, going back from the payment page would show them as sold out.
+    """
+    if account is None:
+        return {}
+    rows = session.execute(
+        select(models.OrderLine.variant_id, models.OrderLine.quantity)
+        .join(models.Order, models.Order.id == models.OrderLine.order_id)
+        .where(
+            models.Order.account_id == account.id,
+            models.Order.status == models.OrderStatus.AWAITING_PAYMENT,
+            models.Order.hold_until > func.now(),
+        )
+    )
+    return {variant_id: quantity for variant_id, quantity in rows}
+
+
+def free_for(variant: models.Variant, holds: dict[int, int]) -> int:
+    return max(variant.on_hand - variant.held + holds.get(variant.id, 0), 0)
+
+
+def variant_on_sale(
+    session: Session, account: models.Account | None, sku: str
+) -> tuple[models.Variant, int]:
+    """Return a variant and how many of it this shopper could buy."""
     variant = session.scalar(
         select(models.Variant)
         .join(models.Variant.product)
@@ -66,15 +95,16 @@ def variant_on_sale(session: Session, sku: str) -> models.Variant:
     )
     if variant is None:
         raise ShopperError("sku", "We do not sell that any more.")
-    if variant.on_hand == 0:
+    free = free_for(variant, own_holds(session, account))
+    if free == 0:
         raise ShopperError("sku", "Sorry, that has just sold out.")
-    return variant
+    return variant, free
 
 
-def limit(variant: models.Variant, wanted: int) -> tuple[int, str | None]:
+def limit(free: int, wanted: int) -> tuple[int, str | None]:
     """Return how many someone may have, and why if it is fewer."""
-    if wanted > variant.on_hand and variant.on_hand < MOST_OF_EACH:
-        return variant.on_hand, f"We only have {variant.on_hand} left."
+    if wanted > free and free < MOST_OF_EACH:
+        return free, f"We only have {free} left."
     if wanted > MOST_OF_EACH:
         return MOST_OF_EACH, f"You can buy up to {MOST_OF_EACH} of each."
     return wanted, None
@@ -87,13 +117,13 @@ def add(
     sku: str,
     quantity: int,
 ) -> schemas.BasketChange:
-    variant = variant_on_sale(session, sku)
+    variant, free = variant_on_sale(session, account, sku)
     basket, new_key = find(session, account, key), None
     if basket is None:
         basket, new_key = start_guest_basket(session)
     line = session.get(models.BasketLine, (basket.id, variant.id))
     already = line.quantity if line else 0
-    allowed, message = limit(variant, already + quantity)
+    allowed, message = limit(free, already + quantity)
     if line is None:
         line = models.BasketLine(basket_id=basket.id, variant_id=variant.id)
         session.add(line)
@@ -112,12 +142,12 @@ def change(
     sku: str,
     quantity: int,
 ) -> schemas.BasketChange:
-    variant = variant_on_sale(session, sku)
+    variant, free = variant_on_sale(session, account, sku)
     basket = find(session, account, key)
     line = basket and session.get(models.BasketLine, (basket.id, variant.id))
     if not line:
         raise ShopperError("sku", "That is not in your basket.", 404)
-    line.quantity, message = limit(variant, quantity)
+    line.quantity, message = limit(free, quantity)
     line.price_seen = variant.price_pesewas
     basket.changed_at = func.now()
     session.commit()
@@ -212,7 +242,11 @@ def read(
             product.selectinload(models.Product.pictures),
         )
     )
-    lines = [line_out(line) for line in basket.lines] if basket else []
+    holds = own_holds(session, account) if basket else {}
+    lines = [
+        line_out(line, free_for(line.variant, holds))
+        for line in (basket.lines if basket else [])
+    ]
     return schemas.BasketOut(
         lines=lines,
         subtotal=sum(
@@ -221,24 +255,28 @@ def read(
             if line.problem not in {"gone", "sold_out"}
         ),
         ready=bool(lines) and not any(line.problem for line in lines),
+        can_check_out=paystack.is_open(),
     )
 
 
-def line_out(line: models.BasketLine) -> schemas.BasketLineOut:
+def picture_of(variant: models.Variant) -> models.Picture:
+    pictures = variant.product.pictures
+    return next(
+        (p for p in pictures if p.colour_id == variant.colour_id), pictures[0]
+    )
+
+
+def line_out(line: models.BasketLine, free: int) -> schemas.BasketLineOut:
     variant, product = line.variant, line.variant.product
     problem = None
     if not product.is_listed:
         problem = "gone"
-    elif variant.on_hand == 0:
+    elif free == 0:
         problem = "sold_out"
-    elif variant.on_hand < line.quantity:
+    elif free < line.quantity:
         problem = "fewer"
-    state = catalogue.availability(variant.on_hand)
+    state = catalogue.availability(free)
     price = variant.price_pesewas
-    picture = next(
-        (p for p in product.pictures if p.colour_id == variant.colour_id),
-        product.pictures[0],
-    )
     return schemas.BasketLineOut(
         sku=variant.sku,
         product=product.slug,
@@ -247,12 +285,12 @@ def line_out(line: models.BasketLine) -> schemas.BasketLineOut:
         colour=catalogue.colour_out(variant.colour)
         if variant.colour
         else None,
-        picture=picture.name,
+        picture=picture_of(variant).name,
         price=price,
         old_price=line.price_seen if line.price_seen != price else None,
         quantity=line.quantity,
-        most=min(MOST_OF_EACH, variant.on_hand),
+        most=min(MOST_OF_EACH, free),
         total=price * line.quantity,
         problem=problem,
-        left=variant.on_hand if state == "low" else None,
+        left=free if state == "low" else None,
     )

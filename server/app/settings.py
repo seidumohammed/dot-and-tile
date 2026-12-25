@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     # reads a reset link can use it.
     mail_to_log: bool = False
 
+    # Payments. Only a test key opens the checkout.
+    paystack_secret_key: str = ""
+    # Tests point this at a stand-in.
+    paystack_url: str = "https://api.paystack.co"
+
     @field_validator("site_url")
     @classmethod
     def drop_the_last_slash(cls, url: str) -> str:

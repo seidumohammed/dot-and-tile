@@ -1,15 +1,23 @@
 """Walk through a running shop as a shopper whose scripts are off.
 
     python scripts/try_shop.py http://localhost:10000 https://a.example
+    python scripts/try_shop.py ... ... "docker logs shop"
 
 The first address is where the shop runs. The second is its public
 address, the one it was started with in SITE_URL. The script acts as the
 host does: it receives https and passes the visit on as http.
+
+The last part is a command that prints the shop's log. With it, the
+script also confirms an email and buys something. That needs a shop with
+MAIL_TO_LOG=true and scripts/fake_paystack.py to pay.
 """
 
 import re
 import secrets
+import shlex
+import subprocess
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -45,7 +53,9 @@ class Browser:
         }
         body = None
         if form is not None:
-            headers["Origin"] = origin or self.public
+            # Only a browser says where a form came from.
+            if origin != "":
+                headers["Origin"] = origin or self.public
             body = urllib.parse.urlencode(form).encode()
         request = urllib.request.Request(  # noqa: S310
             self.address + path, body, headers
@@ -86,7 +96,71 @@ def check(passed: bool, what: str) -> None:
 seen: list[str] = []
 
 
-def main(address: str, public: str) -> None:
+def confirm_email(shopper: Browser, log: str) -> None:
+    """Find the link that was emailed and open it."""
+    for _ in range(20):
+        answer = subprocess.run(  # noqa: S603
+            shlex.split(log), capture_output=True, text=True, check=True
+        )
+        # Each new link replaces the one before.
+        links = re.findall(
+            r"/confirm-email\?key=[\w-]+", answer.stdout + answer.stderr
+        )
+        if links and shopper.visit(links[-1], {})[0] in {200, 302}:
+            return
+        time.sleep(0.5)
+    check(False, "the emailed link confirms the email")
+
+
+def buy(shopper: Browser, stranger: Browser, log: str) -> None:
+    _, page, _ = shopper.visit("/checkout")
+    check("Confirm your email first" in page, "paying needs a real email")
+    confirm_email(shopper, log)
+    _, page, headers = shopper.visit("/checkout")
+    check("This is a test payment" in page, "the checkout opens")
+    form = {
+        "address": re.search(r'name="address"[^>]*value="(\d+)"', page)[1],
+        "delivery": "next-day",
+        "total": "1",
+    }
+    status, page, _ = shopper.visit("/checkout", form)
+    check(
+        status == 409 and "The total has changed" in page,
+        "a made-up price is refused",
+    )
+    form["total"] = re.search(r'name="total"[^>]*value="(\d+)"', page)[1]
+    status, _, answer = shopper.visit("/checkout", form)
+    pay = answer.get("location", "")
+    check(status == 302 and "/pay/DT-" in pay, "paying opens Paystack")
+    site = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(pay))
+    rules = headers["content-security-policy"].split("; ")
+    allowed = next(r for r in rules if r.startswith("form-action")).split()
+    check(site in allowed, "the browser may follow the Pay button there")
+
+    order = "/orders/" + pay.rpartition("/")[2]
+    _, page, _ = shopper.visit(order)
+    check("Continue to payment" in page, "an unpaid order can be continued")
+    status, _, _ = stranger.visit(order)
+    check(status == 302, "a stranger cannot open the order")
+    status, _, _ = shopper.visit("/paystack", {"event": "x"}, "")
+    check(status == 401, "a message without a signature is refused")
+
+    paid = urllib.parse.urlencode({"answer": "pay"}).encode()
+    try:
+        shopper.opener.open(pay, paid, timeout=30)
+    except urllib.error.HTTPError as answer:
+        back = urllib.parse.urlsplit(answer.headers["Location"])
+    status, _, _ = shopper.visit(f"{back.path}?{back.query}")
+    check(status == 302, "coming back settles the order")
+    _, page, _ = shopper.visit(order)
+    check("your order is paid" in page, "the order is paid")
+    _, page, _ = shopper.visit("/basket")
+    check("It is empty" in page, "the basket is empty again")
+    _, page, _ = shopper.visit("/account")
+    check(order in page, "the account lists the order")
+
+
+def main(address: str, public: str, log: str = "") -> None:
     shopper = Browser(address, public)
     status, page, headers = shopper.visit(TEE)
     check(status == 200 and "Add to basket" in page, "a product opens")
@@ -163,6 +237,8 @@ def main(address: str, public: str) -> None:
     shopper.visit("/wish-list", {"slug": "mug-night-bus", "intent": "save"})
     _, page, _ = shopper.visit("/wish-list")
     check("Mug in Night Bus" in page, "the wish list remembers a mug")
+    if log:
+        buy(shopper, Browser(address, public), log)
 
     before = dict(shopper.cookies)
     shopper.visit("/sign-out", {})
@@ -194,4 +270,4 @@ def main(address: str, public: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1].rstrip("/"), sys.argv[2].rstrip("/"))
+    main(*(argument.rstrip("/") for argument in sys.argv[1:]))

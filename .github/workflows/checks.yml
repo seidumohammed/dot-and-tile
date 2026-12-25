@@ -70,7 +70,13 @@ jobs:
             docker exec db pg_isready -U dot_tile && break
             sleep 1
           done
+          docker run -d --name bank --network shop -p 8051:8051 \
+            -v "$PWD/scripts/fake_paystack.py:/bank.py" python:3.12-slim \
+            python /bank.py --host 0.0.0.0 --public http://localhost:8051 \
+            --webhook http://shop:10000/paystack
           docker run -d --name shop --network shop --memory 512m -p 10000:10000 \
+            -e PAYSTACK_SECRET_KEY=sk_test_local -e PAYSTACK_URL=http://bank:8051 \
+            -e PAYSTACK_PAGE=http://localhost:8051 \
             -e DATABASE_URL=postgresql://dot_tile:dev_dot_tile@db/dot_tile \
             -e DEMO_MODE=true -e MAIL_TO_LOG=true \
             -e SITE_URL=https://shop.example shop
@@ -81,7 +87,10 @@ jobs:
           curl -fs localhost:10000/ | grep -q "Pick a pattern"
           curl -fs "localhost:10000/shop?q=cushon" | grep -q "Cushion in Night Bus"
           curl -fsI localhost:10000/pictures/mug-night-bus-800.webp
-          python3 scripts/try_shop.py http://localhost:10000 https://shop.example
+          python3 scripts/try_shop.py http://localhost:10000 https://shop.example \
+            "docker logs shop"
+          docker exec -w /shop/server shop python -m app.check_money
+          docker exec -w /shop/server shop python -m app.check_stock
           docker stats --no-stream shop
       - if: failure()
         run: docker logs shop

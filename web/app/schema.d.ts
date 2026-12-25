@@ -315,6 +315,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Checkout */
+        get: operations["read_checkout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Orders */
+        get: operations["read_orders"];
+        put?: never;
+        /** Place Order */
+        post: operations["place_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{number}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Order
+         * @description Show an order, after asking Paystack if it is still unpaid.
+         *
+         *     Someone who has just paid gets here before Paystack's message does.
+         */
+        get: operations["read_order"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{number}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Order */
+        post: operations["cancel_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/menu": {
         parameters: {
             query?: never;
@@ -506,6 +580,8 @@ export interface components {
             subtotal: number;
             /** Ready */
             ready: boolean;
+            /** Can Check Out */
+            can_check_out: boolean;
         };
         /** BasketSet */
         BasketSet: {
@@ -536,6 +612,26 @@ export interface components {
             category: components["schemas"]["CategoryOut"];
             listing: components["schemas"]["Listing"];
         };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Open */
+            open: boolean;
+            /** Confirmed */
+            confirmed: boolean;
+            basket: components["schemas"]["BasketOut"];
+            /** Addresses */
+            addresses: components["schemas"]["AddressOut"][];
+            /** Address Id */
+            address_id: number | null;
+            /** Ways */
+            ways: components["schemas"]["DeliveryWay"][];
+            /** Delivery */
+            delivery: string | null;
+            /** Delivery Price */
+            delivery_price: number;
+            /** Total */
+            total: number;
+        };
         /** ColourOut */
         ColourOut: {
             /** Slug */
@@ -549,6 +645,15 @@ export interface components {
         Confirmation: {
             /** Key */
             key: string;
+        };
+        /** DeliveryWay */
+        DeliveryWay: {
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number;
         };
         /**
          * FormHelp
@@ -605,6 +710,93 @@ export interface components {
             /** Chosen */
             chosen: boolean;
         };
+        /** OrderCard */
+        OrderCard: {
+            /** Number */
+            number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_payment" | "paid" | "packed" | "sent" | "delivered" | "cancelled" | "expired";
+            /**
+             * Placed At
+             * Format: date-time
+             */
+            placed_at: string;
+            /** Total */
+            total: number;
+        };
+        /** OrderIn */
+        OrderIn: {
+            /** Address Id */
+            address_id: number;
+            /** Delivery */
+            delivery: string;
+            /** Total */
+            total: number;
+        };
+        /** OrderLineOut */
+        OrderLineOut: {
+            /** Product */
+            product: string;
+            /** Name */
+            name: string;
+            /** Size */
+            size: string;
+            /** Colour */
+            colour: string;
+            /** Picture */
+            picture: string;
+            /** Price */
+            price: number;
+            /** Quantity */
+            quantity: number;
+            /** Total */
+            total: number;
+        };
+        /** OrderOut */
+        OrderOut: {
+            /** Number */
+            number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "awaiting_payment" | "paid" | "packed" | "sent" | "delivered" | "cancelled" | "expired";
+            /**
+             * Placed At
+             * Format: date-time
+             */
+            placed_at: string;
+            /**
+             * Hold Until
+             * Format: date-time
+             */
+            hold_until: string;
+            /** Lines */
+            lines: components["schemas"]["OrderLineOut"][];
+            /** Items */
+            items: number;
+            /** Delivery */
+            delivery: string;
+            /** Delivery Price */
+            delivery_price: number;
+            /** Total */
+            total: number;
+            address: components["schemas"]["PostalAddress"];
+            /** Pay Url */
+            pay_url: string | null;
+            /** Refund */
+            refund: ("waiting" | "sent" | "done" | "failed") | null;
+        };
+        /** OrderStarted */
+        OrderStarted: {
+            /** Number */
+            number: string;
+            /** Pay Url */
+            pay_url: string;
+        };
         /** PasswordChange */
         PasswordChange: {
             /** Current */
@@ -646,6 +838,23 @@ export interface components {
             alt: string;
             /** Colour */
             colour: string | null;
+        };
+        /** PostalAddress */
+        PostalAddress: {
+            /** Full Name */
+            full_name: string;
+            /** Phone */
+            phone: string;
+            /** Street */
+            street: string;
+            /** Area */
+            area: string;
+            /** Town */
+            town: string;
+            /** Region */
+            region: string;
+            /** Digital Address */
+            digital_address: string;
         };
         /**
          * Problems
@@ -1492,6 +1701,170 @@ export interface operations {
             };
             path: {
                 slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_checkout: {
+        parameters: {
+            query?: {
+                address_id?: number | null;
+                delivery?: string | null;
+            };
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_orders: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderCard"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    place_order: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderStarted"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_order: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    cancel_order: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
             };
             cookie?: never;
         };

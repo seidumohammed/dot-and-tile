@@ -1,6 +1,6 @@
 # Dot & Tile: full online shop
 
-Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 to 3 are built. The shop went live on 25 December 2026 with stages 1 and 2.
+Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 to 4 are built. The shop went live on 25 December 2026 with stages 1 and 2.
 
 Dot & Tile is a shop for everyday things printed with its own patterns: cushions, tote bags, mugs, T-shirts, notebooks and posters. Shoppers can choose a product first, or choose a pattern first and see it on everything. Staff run the whole shop from a private area.
 
@@ -84,20 +84,22 @@ The shop goes live after stage 2, so there is something to show early.
 - Every payment and refund has its own fixed reference, so trying again cannot charge or refund twice.
 - Orders are never deleted. They move through fixed states: awaiting payment, paid, packed, sent, delivered. Cancelled and expired are the two other endings.
 - Returns and refunds are records of their own, linked to the order's items. An order can have one item returned and the rest kept.
-- Guests follow their order through a private link that cannot be guessed.
+- An order needs an account with a confirmed email, so the shop can always reach the person who paid. The first plan had guest orders with a private link; that can be added later.
+- Delivery costs GH₵ 20 in Greater Accra, or GH₵ 45 for the next working day, and GH₵ 35 elsewhere. These are sample prices.
+- When an account is deleted, its orders stay without the name, phone number or address. Unpaid ones are cancelled.
 - Staff see only what their role needs. Every staff change is logged.
 
 ## Real accounts, test payments
 
 Decided on 25 December 2026. The shop is no longer a demo with made-up shoppers.
 
-- **Accounts are real.** People use their own email and address. That brings duties: a privacy page, password reset, and deletion of an account with everything in it.
+- **Accounts are real.** People use their own email and address. That brings duties: a privacy page, password reset, and account deletion.
 - **Payments stay in Paystack's test mode.** No money moves. Until that changes, the shop says plainly that it does not take real orders, so nobody waits for a parcel.
-- **Emails are real**, starting with email confirmation and password reset. Checkout will ask for a confirmed email. Order emails come in stage 6.
+- **Emails are real**, starting with email confirmation and password reset. Checkout asks for a confirmed email. Order emails come in stage 6.
 - **Customer data is never rebuilt or wiped.** The command that loads sample products refuses a live database with customers in it.
 - **The staff area is private.** It holds real names and addresses, so there is no open one-click view. Visitors can be shown it with sample data on a separate copy.
 
-Before real money: real products, someone to print and deliver them, a verified Paystack business, refund terms, and advice on Ghana's data protection and tax rules. An account that has orders also needs its own deletion rule, because sales records must be kept for some time.
+Before real money: real products, someone to print and deliver them, a verified Paystack business, refund terms, and advice on Ghana's data protection and tax rules. The rule for deleted accounts with orders also needs checking, because sales records must be kept for some time.
 
 ## Design
 

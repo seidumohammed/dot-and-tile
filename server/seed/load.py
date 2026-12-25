@@ -155,7 +155,11 @@ def main() -> None:
             print("The shop already has products, so nothing was changed")
             return
         local = session.get_bind().url.host in {"127.0.0.1", "localhost"}
-        if not local and session.query(models.Account).count():
+        customers = (
+            session.query(models.Account).count()
+            or session.query(models.Order).count()
+        )
+        if not local and customers:
             sys.exit("Stopped: this database has customers in it.")
         empty(session)
         load(session)

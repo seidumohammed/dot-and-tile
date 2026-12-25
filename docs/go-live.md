@@ -26,6 +26,20 @@ Render's free plan [blocks the usual email ports](https://render.com/docs/free),
 
 **If emails stop after some weeks,** Brevo may be blocking Render. It [learns which servers use the key](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security), and can block new ones after 30 days without a new address. Add the outbound addresses that Render lists for the shop to Brevo's **Authorized IPs**. The shop's log says "An email was not sent" when this happens.
 
+## Test payments
+
+The checkout stays closed until there is a Paystack test key. Orders also need a confirmed email, so set up email first.
+
+1. Create a free Paystack account and leave it in **test mode**. You do not need to verify a business for this.
+2. In Paystack's settings, find the API keys and webhooks. Set the test webhook address to `https://dot-and-tile.onrender.com/paystack`.
+3. Copy the **test secret key**, which starts with `sk_test_`. In Render, open the shop's **Environment** page and add it as `PAYSTACK_SECRET_KEY`. Never put it in a file or a message.
+4. Once the new version is live, buy something with Paystack's [test card](https://paystack.com/docs/v2/gh/payments/channels/cards) 4084 0840 8408 4081, CVV 408 and any future date. The order should say it is paid.
+5. In Paystack, look at the webhook's deliveries and check that the shop answered 200.
+
+The shop was built and tested with a stand-in for Paystack, so step 4 is the first test against the real one. The shop refuses live keys on purpose. Real money needs the steps at the end of [PLAN.md](../PLAN.md) first.
+
+If Paystack's messages cannot reach the shop, orders still complete, because the shop also asks Paystack itself.
+
 ## Before real people sign up
 
 - Add `CONTACT_EMAIL`, so people have someone to write to.
@@ -49,6 +63,7 @@ Its free plan allows 100 running hours a month across all containers and 5 deplo
 - `/healthz` answers `{"status":"ok"}`.
 - The home page changes when you pick a pattern.
 - Searching for `cushon` shows cushions.
+- With a Paystack key, the basket has a **Check out** button.
 - Sharing a product link in a message shows its picture.
 - `/sitemap.xml` lists addresses that start with the live address.
 
@@ -67,5 +82,6 @@ Its free plan allows 100 running hours a month across all containers and 5 deplo
 | `BREVO_API_KEY` | from Brevo | Sends password reset emails. Without it, the shop says it cannot send email |
 | `MAIL_FROM` | your sender address | The address emails come from. Brevo must have verified it |
 | `CONTACT_EMAIL` | your public address | Shown on the privacy page for questions and requests |
+| `PAYSTACK_SECRET_KEY` | from Paystack, starts with `sk_test_` | Opens the checkout, in test mode only |
 | `MAIL_TO_LOG` | not set | Never set this on the live shop. It writes reset links to the log, where anyone who reads them can use them |
 | `SITE_URL` | not set | Needed on SnapDeploy, or with your own domain. Render supplies its own address |

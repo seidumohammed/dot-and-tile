@@ -1204,6 +1204,292 @@
         }
       }
     },
+    "/api/checkout": {
+      "get": {
+        "summary": "Read Checkout",
+        "operationId": "read_checkout",
+        "parameters": [
+          {
+            "name": "address_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Address Id"
+            }
+          },
+          {
+            "name": "delivery",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Delivery"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/orders": {
+      "post": {
+        "summary": "Place Order",
+        "operationId": "place_order",
+        "parameters": [
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderStarted"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      },
+      "get": {
+        "summary": "Read Orders",
+        "operationId": "read_orders",
+        "parameters": [
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderCard"
+                  },
+                  "title": "Response Read Orders"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/orders/{number}": {
+      "get": {
+        "summary": "Read Order",
+        "description": "Show an order, after asking Paystack if it is still unpaid.\n\nSomeone who has just paid gets here before Paystack's message does.",
+        "operationId": "read_order",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/orders/{number}/cancel": {
+      "post": {
+        "summary": "Cancel Order",
+        "operationId": "cancel_order",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
     "/api/menu": {
       "get": {
         "summary": "Read Menu",
@@ -1885,13 +2171,18 @@
           "ready": {
             "type": "boolean",
             "title": "Ready"
+          },
+          "can_check_out": {
+            "type": "boolean",
+            "title": "Can Check Out"
           }
         },
         "type": "object",
         "required": [
           "lines",
           "subtotal",
-          "ready"
+          "ready",
+          "can_check_out"
         ],
         "title": "BasketOut"
       },
@@ -1974,6 +2265,78 @@
         ],
         "title": "CategoryPage"
       },
+      "CheckoutOut": {
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "title": "Open"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "basket": {
+            "$ref": "#/components/schemas/BasketOut"
+          },
+          "addresses": {
+            "items": {
+              "$ref": "#/components/schemas/AddressOut"
+            },
+            "type": "array",
+            "title": "Addresses"
+          },
+          "address_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address Id"
+          },
+          "ways": {
+            "items": {
+              "$ref": "#/components/schemas/DeliveryWay"
+            },
+            "type": "array",
+            "title": "Ways"
+          },
+          "delivery": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery"
+          },
+          "delivery_price": {
+            "type": "integer",
+            "title": "Delivery Price"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "open",
+          "confirmed",
+          "basket",
+          "addresses",
+          "address_id",
+          "ways",
+          "delivery",
+          "delivery_price",
+          "total"
+        ],
+        "title": "CheckoutOut"
+      },
       "ColourOut": {
         "properties": {
           "slug": {
@@ -2010,6 +2373,29 @@
           "key"
         ],
         "title": "Confirmation"
+      },
+      "DeliveryWay": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "integer",
+            "title": "Price"
+          }
+        },
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "price"
+        ],
+        "title": "DeliveryWay"
       },
       "FormHelp": {
         "properties": {
@@ -2158,6 +2544,235 @@
         "title": "Option",
         "description": "One choice in a filter, and how many products it would show."
       },
+      "OrderCard": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_payment",
+              "paid",
+              "packed",
+              "sent",
+              "delivered",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "placed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Placed At"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "status",
+          "placed_at",
+          "total"
+        ],
+        "title": "OrderCard"
+      },
+      "OrderIn": {
+        "properties": {
+          "address_id": {
+            "type": "integer",
+            "title": "Address Id"
+          },
+          "delivery": {
+            "type": "string",
+            "maxLength": 40,
+            "title": "Delivery"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "address_id",
+          "delivery",
+          "total"
+        ],
+        "title": "OrderIn"
+      },
+      "OrderLineOut": {
+        "properties": {
+          "product": {
+            "type": "string",
+            "title": "Product"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "size": {
+            "type": "string",
+            "title": "Size"
+          },
+          "colour": {
+            "type": "string",
+            "title": "Colour"
+          },
+          "picture": {
+            "type": "string",
+            "title": "Picture"
+          },
+          "price": {
+            "type": "integer",
+            "title": "Price"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "product",
+          "name",
+          "size",
+          "colour",
+          "picture",
+          "price",
+          "quantity",
+          "total"
+        ],
+        "title": "OrderLineOut"
+      },
+      "OrderOut": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "awaiting_payment",
+              "paid",
+              "packed",
+              "sent",
+              "delivered",
+              "cancelled",
+              "expired"
+            ],
+            "title": "Status"
+          },
+          "placed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Placed At"
+          },
+          "hold_until": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Hold Until"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OrderLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "items": {
+            "type": "integer",
+            "title": "Items"
+          },
+          "delivery": {
+            "type": "string",
+            "title": "Delivery"
+          },
+          "delivery_price": {
+            "type": "integer",
+            "title": "Delivery Price"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "address": {
+            "$ref": "#/components/schemas/PostalAddress"
+          },
+          "pay_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pay Url"
+          },
+          "refund": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "waiting",
+                  "sent",
+                  "done",
+                  "failed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refund"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "status",
+          "placed_at",
+          "hold_until",
+          "lines",
+          "items",
+          "delivery",
+          "delivery_price",
+          "total",
+          "address",
+          "pay_url",
+          "refund"
+        ],
+        "title": "OrderOut"
+      },
+      "OrderStarted": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "pay_url": {
+            "type": "string",
+            "title": "Pay Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "pay_url"
+        ],
+        "title": "OrderStarted"
+      },
       "PasswordChange": {
         "properties": {
           "current": {
@@ -2287,6 +2902,49 @@
           "colour"
         ],
         "title": "PictureOut"
+      },
+      "PostalAddress": {
+        "properties": {
+          "full_name": {
+            "type": "string",
+            "title": "Full Name"
+          },
+          "phone": {
+            "type": "string",
+            "title": "Phone"
+          },
+          "street": {
+            "type": "string",
+            "title": "Street"
+          },
+          "area": {
+            "type": "string",
+            "title": "Area"
+          },
+          "town": {
+            "type": "string",
+            "title": "Town"
+          },
+          "region": {
+            "type": "string",
+            "title": "Region"
+          },
+          "digital_address": {
+            "type": "string",
+            "title": "Digital Address"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_name",
+          "phone",
+          "street",
+          "area",
+          "town",
+          "region",
+          "digital_address"
+        ],
+        "title": "PostalAddress"
       },
       "Problems": {
         "properties": {

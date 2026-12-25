@@ -1,16 +1,35 @@
 """The Dot & Tile API."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
 
-from app import catalogue, listing, private, schemas
+from app import (
+    buying,
+    catalogue,
+    listing,
+    paystack,
+    private,
+    schemas,
+    worker,
+)
 from app.db import get_session
 from app.problems import ShopperError, answer_bad_input, answer_problem
 
+
+@asynccontextmanager
+async def running(_: FastAPI) -> AsyncIterator[None]:
+    if paystack.is_open():
+        worker.start()
+    yield
+
+
 app = FastAPI(
+    lifespan=running,
     title="Dot & Tile",
     version="0.1.0",
     # Short names make the generated TypeScript types easy to read.
@@ -20,6 +39,7 @@ app = FastAPI(
 app.add_exception_handler(ShopperError, answer_problem)
 app.add_exception_handler(RequestValidationError, answer_bad_input)
 app.include_router(private.router)
+app.include_router(buying.router)
 
 Database = Annotated[Session, Depends(get_session)]
 Wanted = Annotated[schemas.Filters, Query()]

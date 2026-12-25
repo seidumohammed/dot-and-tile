@@ -32,6 +32,12 @@ export default function Privacy({ loaderData: { contact } }: Route.ComponentProp
           So they are there when you come back. A basket without an account stops working after
           60 days and is then cleared.
         </dd>
+        <dt>Your orders</dt>
+        <dd>
+          What you bought, what you paid and where it went. If you delete your account, we remove
+          your name, number and address from them. The items, amounts and region stay, so our
+          stock and money still add up.
+        </dd>
         <dt>Sign-in attempts</dt>
         <dd>
           To stop people guessing passwords. We count them for up to a day and clear old ones
@@ -48,15 +54,17 @@ export default function Privacy({ loaderData: { contact } }: Route.ComponentProp
 
       <h2>Who else handles it</h2>
       <p>
-        We do not sell your details. Three companies run parts of the shop for us: Render runs
-        the website and Neon stores the data, both in Frankfurt, Germany. Brevo sends our emails.
+        We do not sell your details. Four companies run parts of the shop for us: Render runs
+        the website and Neon stores the data, both in Frankfurt, Germany. Brevo sends our emails. Paystack
+        takes payments: it gets your email, the order number and the amount, and we never see
+        your card or mobile money details.
         Like most hosts, they may keep technical records of visits, such as network addresses.
       </p>
 
       <h2>Your choices</h2>
       <p>
         You can change or remove addresses in <Link to="/account">your account</Link>, and{" "}
-        <Link to="/account/delete">delete the account</Link> with everything in it at any time.
+        <Link to="/account/delete">delete the account</Link> at any time.
         Neon keeps short-term backups, so deleted details can stay in those a little longer.
       </p>
       {contact && (

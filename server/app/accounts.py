@@ -11,7 +11,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
-from app import baskets, mail, models
+from app import baskets, mail, models, orders
 from app.problems import ShopperError
 
 STAY_SIGNED_IN = timedelta(days=30)
@@ -330,8 +330,13 @@ def reset_password(
 def delete_account(
     session: Session, account: models.Account, password: str
 ) -> None:
-    """Delete the account. The database deletes everything it owns."""
+    """Delete the account and everything that says who it was.
+
+    The database deletes what the account owns. Orders stay without a
+    name, because they explain where stock and money went.
+    """
     check_own_password(session, account, password, "password")
+    orders.forget(session, account)
     session.execute(
         delete(models.Account).where(models.Account.id == account.id)
     )

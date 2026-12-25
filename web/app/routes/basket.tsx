@@ -108,9 +108,14 @@ export default function Basket({ loaderData: { basket }, actionData }: Route.Com
             {!basket.ready && (
               <p className="problem">Some items need your attention before you can buy.</p>
             )}
+            {basket.ready && basket.can_check_out && (
+              <Link className="button" to="/checkout">
+                Check out
+              </Link>
+            )}
             <p>
-              Checkout is not open yet. Items in a basket are not held, so they can still sell
-              out.
+              {!basket.can_check_out && "Checkout is not open yet. "}Items in a basket are not
+              held, so they can still sell out.
             </p>
             {me && !me.email && (
               <p>

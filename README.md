@@ -2,11 +2,11 @@
 
 A full online shop for everyday things printed with its own patterns. Shoppers can choose a product first, or choose a pattern and see it on everything.
 
-Shoppers can open real accounts. The shop is not taking orders yet: the products are samples, and checkout will use Paystack's test mode, so no money moves.
+Shoppers can open real accounts and go through a full checkout. The products are samples and payments use Paystack's test mode, so no money moves and nothing is sent.
 
 **Live shop:** [dot-and-tile.onrender.com](https://dot-and-tile.onrender.com). It sleeps when nobody visits, so the first page can take about a minute.
 
-**Status:** stages 1 to 3 of 8 are built. The checkout and staff area come later. See [PLAN.md](PLAN.md).
+**Status:** stages 1 to 4 of 8 are built. The staff area comes next. The checkout opens once a Paystack test key is set, as the [go-live guide](docs/go-live.md) explains. See [PLAN.md](PLAN.md).
 
 ## What works now
 
@@ -15,6 +15,8 @@ Shoppers can open real accounts. The shop is not taking orders yet: the products
 - Category pages, a page with everything, and product pages with sizes and colours
 - A basket that needs no account, and joins the account's basket at sign-in
 - Accounts with saved addresses, a wish list, email confirmation, password reset and account deletion
+- A checkout with delivery choices, a 15-minute hold on the items, and payment through Paystack
+- Order pages, automatic refunds when a late payment cannot be used, and a check that all money adds up
 - A privacy page that says what is kept, why and for how long
 - 46 products in 199 versions, each with its own price and stock count
 - A stock history that the database itself protects
@@ -25,7 +27,11 @@ Shoppers can open real accounts. The shop is not taking orders yet: the products
 
 ```
 Browser  ->  Website (React Router, port 5680)  ->  API (FastAPI, port 8050)  ->  PostgreSQL
+                                                                |
+                                                            Paystack
 ```
+
+Paystack's messages reach the website first, which passes them on unchanged. The API has no public address.
 
 | Folder | What is in it |
 |---|---|
@@ -34,7 +40,7 @@ Browser  ->  Website (React Router, port 5680)  ->  API (FastAPI, port 8050)  ->
 | `server/seed` | The sample catalogue |
 | `server/artwork` | The code that draws patterns and products |
 | `web/app` | The website |
-| `scripts` | The database helper, the container's start script and the shopper walk |
+| `scripts` | The database helper, the container's start script, a stand-in for Paystack, the shopper walk and the load test |
 | `docs` | The [go-live guide](docs/go-live.md) |
 
 ## Run it
@@ -65,7 +71,13 @@ You need Python 3.12, Node 22.12 or later, and PostgreSQL 15 or later.
    uvicorn app.main:app --port 8050
    ```
 
-4. Start the website in a second terminal, then open http://localhost:5680.
+4. Start the stand-in for Paystack in a second terminal. It has a page with a Pay button and sends signed messages, so you need no Paystack account.
+
+   ```
+   python scripts/fake_paystack.py
+   ```
+
+5. Start the website in a third terminal, then open http://localhost:5680. The link that confirms your email appears in the API's log.
 
    ```
    cd web
@@ -77,12 +89,14 @@ You need Python 3.12, Node 22.12 or later, and PostgreSQL 15 or later.
 
 | Command | Folder | What it checks |
 |---|---|---|
-| `pytest` | `server` | The API, stock rules, accounts, baskets, and that migrations match the tables |
+| `pytest` | `server` | The API, stock rules, accounts, baskets, orders, payments, and that migrations match the tables |
 | `ruff check .` | `server` | Python style, PEP 8 |
 | `python -m app.check_stock` | `server` | Every stock count equals the sum of its history |
+| `python -m app.check_money` | `server` | Every order's items, delivery, payment and refund add up |
+| `python ../scripts/rush.py` | `server` | 200 shoppers want 10 mugs at the same moment. It wipes the `_test` database it uses |
 | `npm run check` | `web` | Types |
-| `npm test` | `web` | Prices, choices, filters, stock messages and safe redirects |
-| `python scripts/try_shop.py <address> <public address>` | top | A running shop, as a shopper with scripts off |
+| `npm test` | `web` | Prices, choices, filters, stock messages, order words and safe redirects |
+| `python scripts/try_shop.py <address> <public address> <log command>` | top | A running shop, as a shopper with scripts off. With a command that prints the shop's log, it also buys something |
 
 To try the production version, run `npm run build` and then `npm start` in `web`.
 
@@ -95,10 +109,13 @@ After changing what the API returns, run `python -m app.export_schema` in `serve
 - Passwords are hashed with Argon2id. Ten wrong tries lock an email address out for 15 minutes.
 - The browser holds two random keys in cookies that page scripts cannot read. The database holds only their hashes, so a copied database signs nobody in.
 - Each address, wish list and basket query names its owner. Tests try to reach another person's things and must fail.
-- The server works out every price. A price sent by the browser is ignored.
+- The server works out every price. The browser's total is only compared with it, so nobody pays a price they did not see.
 - Forms sent from other sites are refused, and browsers may run only the shop's own scripts.
 - A reset link works once, for an hour, and signs out every other browser. The page never says whether an email has an account.
-- Deleting an account deletes everything it owns. A test checks every table.
+- Two people cannot buy the same last item. The stock row is locked while an order is made.
+- An order counts as paid only after Paystack itself says so, with the right amount. Messages without a valid signature are refused.
+- The shop accepts only test keys from Paystack. A live key leaves the checkout closed.
+- Deleting an account deletes everything it owns. Its orders stay for the accounts, without the name, phone number or address. A test checks every table.
 - The command that loads sample products refuses to touch a live database with customers in it.
 - New shoppers confirm their email. The link works only while signed in to the same account, so clicking a link meant for a stranger's account does nothing.
 
@@ -114,9 +131,12 @@ Taken on a development laptop with the production build after the redesign. Each
 
 | Other measurements | Result |
 |---|---|
+| 200 shoppers buying 10 mugs at the same moment | 10 sold, 190 told it is gone, nothing refunded. Finished in 19 seconds |
 | 400 pages, 20 requests at a time | All answered, about 46 a second |
 | 200 sign-ins, 20 at a time | All answered, about 26 a second |
 | Peak memory, website and API together | About 275 MB of the free server's 512 MB |
 | One search of 46 products | About 10 ms |
+
+The rush ran on the same laptop, with the shoppers, the shop, the database and the stand-in for Paystack all sharing it. Its first run froze the shop: requests that held a database connection waited for a thread, while the threads waited for a connection. The fix and the reason are in `server/app/db.py`.
 
 Search reads a database view with no index, so it is never out of date. With thousands of products, the words would move to a table with an index, and the filters would move from Python into SQL.

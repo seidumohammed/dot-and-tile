@@ -42,7 +42,7 @@ def matching_variants(
             filters.max_price is None
             or variant.price_pesewas <= filters.max_price
         )
-        and (not filters.in_stock or variant.on_hand > 0)
+        and (not filters.in_stock or variant.free > 0)
     ]
 
 

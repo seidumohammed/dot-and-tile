@@ -12,7 +12,11 @@ from sqlalchemy.orm import Session
 
 from app.db import get_session
 from app.main import app
+from app.settings import get_settings
 from seed.load import load
+
+# A developer's own .env must not change what the tests see.
+get_settings().paystack_secret_key = ""
 
 SERVER = Path(__file__).resolve().parent.parent
 URL = os.environ.get(

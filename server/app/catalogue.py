@@ -10,10 +10,10 @@ from app import models, schemas
 LOW_STOCK = 5
 
 
-def availability(on_hand: int) -> schemas.Availability:
-    if on_hand <= 0:
+def availability(free: int) -> schemas.Availability:
+    if free <= 0:
         return "sold_out"
-    return "low" if on_hand <= LOW_STOCK else "in_stock"
+    return "low" if free <= LOW_STOCK else "in_stock"
 
 
 def listed_products() -> Select[tuple[models.Product]]:
@@ -97,7 +97,7 @@ def card(
         colours=[colour_out(colour) for colour in colours_of(product)],
         picture=picture,
         # One size running low is not news. The whole product is.
-        availability=availability(sum(v.on_hand for v in chosen)),
+        availability=availability(sum(v.free for v in chosen)),
     )
 
 
@@ -186,12 +186,12 @@ def product_page(session: Session, slug: str) -> schemas.ProductOut | None:
 
 
 def variant_out(variant: models.Variant) -> schemas.VariantOut:
-    state = availability(variant.on_hand)
+    state = availability(variant.free)
     return schemas.VariantOut(
         sku=variant.sku,
         size=variant.size,
         colour=variant.colour.slug if variant.colour else None,
         price=variant.price_pesewas,
         availability=state,
-        left=variant.on_hand if state == "low" else None,
+        left=variant.free if state == "low" else None,
     )

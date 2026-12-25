@@ -31,8 +31,8 @@ export default function DeleteAccount({ loaderData, actionData }: Route.Componen
     <div className="page narrow">
       <h1>Delete your account</h1>
       <p className="lead">
-        This removes {loaderData.email}, your addresses, basket and wish list. It cannot be
-        undone.
+        This removes {loaderData.email}, your addresses, basket and wish list. Orders stay in
+        our records without your name, number or address. It cannot be undone.
       </p>
       <Form method="post" className="form" ref={form} noValidate>
         <FormProblem>{problems?.form}</FormProblem>

@@ -1,6 +1,7 @@
 import { data, Form, Link, redirect, useNavigation } from "react-router";
 import { api, load, patience } from "../api.server";
 import { Field, FormProblem, useFirstProblem } from "../components/Field";
+import { safeNext } from "../next";
 import { privateHeaders, privatePage } from "../private";
 import { field, membersOnly, send } from "../visit.server";
 import type { Route } from "./+types/address";
@@ -29,7 +30,7 @@ export async function loader({ request, params }: Route.LoaderArgs) {
   ]);
   const saved = addresses.find(({ id }) => String(id) === params.id);
   if (!saved && params.id !== "new") throw data(null, { status: 404 });
-  return { help, saved };
+  return { help, saved, next: nextOf(request) };
 }
 
 export async function action({ request, params }: Route.ActionArgs) {
@@ -47,12 +48,15 @@ export async function action({ request, params }: Route.ActionArgs) {
           ...patience(),
         }),
   );
-  if (answer.ok) return redirect("/account");
+  if (answer.ok) return redirect(nextOf(request));
   return data({ problems: answer.problems, typed: body }, { status: answer.status });
 }
 
+/** The checkout sends people here, and wants them back. */
+const nextOf = (request: Request) => safeNext(new URL(request.url).searchParams.get("next"));
+
 export default function Address({ loaderData, actionData, params }: Route.ComponentProps) {
-  const { help, saved } = loaderData;
+  const { help, saved, next } = loaderData;
   const busy = useNavigation().formMethod === "POST";
   const problems = actionData?.problems;
   const form = useFirstProblem(problems);
@@ -127,7 +131,7 @@ export default function Address({ loaderData, actionData, params }: Route.Compon
           <button className="button" type="submit" disabled={busy}>
             Save address
           </button>
-          <Link to="/account">Cancel</Link>
+          <Link to={next}>Cancel</Link>
         </div>
       </Form>
     </div>

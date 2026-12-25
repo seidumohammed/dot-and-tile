@@ -1,6 +1,7 @@
 """What the API sends back."""
 
 import re
+from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
@@ -235,6 +236,8 @@ class BasketOut(BaseModel):
     subtotal: int
     # True when everything in it can be bought as it is.
     ready: bool
+    # False until the shop can take payments.
+    can_check_out: bool
 
 
 REGIONS = (
@@ -330,3 +333,90 @@ class Confirmation(BaseModel):
 
 class AccountDeletion(BaseModel):
     password: OldPassword
+
+
+class DeliveryWay(BaseModel):
+    slug: str
+    name: str
+    price: int
+
+
+class CheckoutOut(BaseModel):
+    open: bool
+    confirmed: bool
+    basket: BasketOut
+    addresses: list[AddressOut]
+    # The chosen address and delivery, or the first ones on offer.
+    address_id: int | None
+    ways: list[DeliveryWay]
+    delivery: str | None
+    delivery_price: int
+    total: int
+
+
+class OrderIn(BaseModel):
+    address_id: int
+    delivery: str = Field(max_length=40)
+    # What the page showed. It is only compared with the real total, so
+    # nobody pays an amount they have not seen.
+    total: int
+
+
+class OrderStarted(BaseModel):
+    number: str
+    pay_url: str
+
+
+OrderState = Literal[
+    "awaiting_payment",
+    "paid",
+    "packed",
+    "sent",
+    "delivered",
+    "cancelled",
+    "expired",
+]
+
+
+class OrderLineOut(BaseModel):
+    product: str
+    name: str
+    size: str
+    colour: str
+    picture: str
+    price: int
+    quantity: int
+    total: int
+
+
+class PostalAddress(BaseModel):
+    full_name: str
+    phone: str
+    street: str
+    area: str
+    town: str
+    region: str
+    digital_address: str
+
+
+class OrderOut(BaseModel):
+    number: str
+    status: OrderState
+    placed_at: datetime
+    hold_until: datetime
+    lines: list[OrderLineOut]
+    items: int
+    delivery: str
+    delivery_price: int
+    total: int
+    address: PostalAddress
+    # Set while the order can still be paid.
+    pay_url: str | None
+    refund: Literal["waiting", "sent", "done", "failed"] | None
+
+
+class OrderCard(BaseModel):
+    number: str
+    status: OrderState
+    placed_at: datetime
+    total: int

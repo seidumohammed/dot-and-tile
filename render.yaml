@@ -21,5 +21,8 @@ services:
         sync: false
       - key: CONTACT_EMAIL
         sync: false
+      # Opens the checkout. Only a test key, which starts with sk_test_, is accepted.
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
       - key: ALLOW_INDEXING
         value: "false" # Set to "true" to let search engines list the shop.

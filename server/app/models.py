@@ -17,11 +17,13 @@ from sqlalchemy import (
     MetaData,
     UniqueConstraint,
     func,
+    select,
     text,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
     Mapped,
+    column_property,
     mapped_column,
     relationship,
 )
@@ -145,6 +147,11 @@ class Variant(Base):
     product: Mapped[Product] = relationship(back_populates="variants")
     colour: Mapped[Colour | None] = relationship()
 
+    @property
+    def free(self) -> int:
+        """Return how many nobody has bought or is paying for."""
+        return max(self.on_hand - self.held, 0)
+
 
 class Picture(Base):
     __tablename__ = "picture"
@@ -180,6 +187,15 @@ class StockMovement(Base):
             "(reason NOT IN ('sold', 'damaged') OR change < 0)",
             name="direction_fits_reason",
         ),
+        # An order can sell each thing once, however often it is told
+        # that the payment arrived.
+        Index(
+            "uq_stock_movement_sale",
+            "order_id",
+            "variant_id",
+            unique=True,
+            postgresql_where=text("reason = 'sold'"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -198,6 +214,7 @@ class StockMovement(Base):
         )
     )
     note: Mapped[str] = mapped_column(default="", server_default="")
+    order_id: Mapped[int | None] = mapped_column(ForeignKey("shop_order.id"))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -354,3 +371,186 @@ class Wish(Base):
     added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class OrderStatus(enum.StrEnum):
+    AWAITING_PAYMENT = "awaiting_payment"
+    PAID = "paid"
+    PACKED = "packed"
+    SENT = "sent"
+    DELIVERED = "delivered"
+    CANCELLED = "cancelled"
+    EXPIRED = "expired"
+
+
+class Order(Base):
+    """What someone asked for, copied so later changes never reach it.
+
+    While an order awaits payment, and until hold_until, its items are
+    held. Nothing has to run for a hold to end.
+    """
+
+    __tablename__ = "shop_order"
+    __table_args__ = (
+        CheckConstraint(
+            "total_pesewas = items_pesewas + delivery_pesewas",
+            name="total_adds_up",
+        ),
+        CheckConstraint(
+            "items_pesewas > 0 AND delivery_pesewas >= 0",
+            name="amounts_make_sense",
+        ),
+        # An account can hold stock with one order at a time.
+        Index(
+            "uq_shop_order_waiting",
+            "account_id",
+            unique=True,
+            postgresql_where=text("status = 'awaiting_payment'"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # What people see. It is also the payment's reference.
+    number: Mapped[str] = mapped_column(unique=True)
+    # Empty once the account is deleted. The sale itself is kept.
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey("account.id", ondelete="SET NULL"), index=True
+    )
+    status: Mapped[OrderStatus] = mapped_column(
+        Enum(
+            OrderStatus,
+            native_enum=False,
+            create_constraint=True,
+            name="status_known",
+            values_callable=lambda states: [s.value for s in states],
+            length=20,
+        )
+    )
+    hold_until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    items_pesewas: Mapped[int]
+    delivery_pesewas: Mapped[int]
+    total_pesewas: Mapped[int]
+    delivery: Mapped[str]
+    full_name: Mapped[str]
+    phone: Mapped[str]
+    street: Mapped[str]
+    area: Mapped[str]
+    town: Mapped[str]
+    region: Mapped[str]
+    digital_address: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    lines: Mapped[list["OrderLine"]] = relationship(order_by="OrderLine.id")
+    payment: Mapped["Payment"] = relationship(back_populates="order")
+
+
+class OrderLine(Base):
+    __tablename__ = "order_line"
+    __table_args__ = (
+        UniqueConstraint("order_id", "variant_id"),
+        CheckConstraint("quantity > 0", name="quantity_positive"),
+        CheckConstraint("price_pesewas > 0", name="price_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("shop_order.id"))
+    variant_id: Mapped[int] = mapped_column(
+        ForeignKey("variant.id"), index=True
+    )
+    product: Mapped[str]
+    name: Mapped[str]
+    size: Mapped[str]
+    colour: Mapped[str]
+    picture: Mapped[str]
+    price_pesewas: Mapped[int]
+    quantity: Mapped[int]
+
+
+class Payment(Base):
+    """One order's payment. Paystack knows it by the order's number."""
+
+    __tablename__ = "payment"
+    __table_args__ = (
+        CheckConstraint(
+            "num_nonnulls(paid_at, paid_pesewas) IN (0, 2)",
+            name="paid_or_not",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("shop_order.id"), unique=True
+    )
+    # Paystack's page for paying. Empty if Paystack never answered.
+    pay_url: Mapped[str | None]
+    # When we last asked Paystack about it.
+    asked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    paid_pesewas: Mapped[int | None]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    order: Mapped[Order] = relationship(back_populates="payment")
+    refund: Mapped["Refund | None"] = relationship(back_populates="payment")
+
+
+class RefundStatus(enum.StrEnum):
+    WAITING = "waiting"
+    SENT = "sent"
+    DONE = "done"
+    FAILED = "failed"
+
+
+class Refund(Base):
+    """Money to give back.
+
+    The row is written in the same transaction that decides on it, and
+    sent to Paystack afterwards, so a crash cannot lose it.
+    """
+
+    __tablename__ = "refund"
+    __table_args__ = (
+        CheckConstraint("amount_pesewas > 0", name="amount_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    payment_id: Mapped[int] = mapped_column(
+        ForeignKey("payment.id"), unique=True
+    )
+    amount_pesewas: Mapped[int]
+    reason: Mapped[str]
+    status: Mapped[RefundStatus] = mapped_column(
+        Enum(
+            RefundStatus,
+            native_enum=False,
+            create_constraint=True,
+            name="status_known",
+            values_callable=lambda states: [s.value for s in states],
+            length=20,
+        )
+    )
+    tries: Mapped[int] = mapped_column(default=0)
+    tried_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    payment: Mapped[Payment] = relationship(back_populates="refund")
+
+
+# How many of a variant are held by orders that await payment. It is
+# worked out each time, so an ended hold stops counting at once.
+Variant.held = column_property(
+    select(func.coalesce(func.sum(OrderLine.quantity), 0))
+    .join(Order, Order.id == OrderLine.order_id)
+    .where(
+        OrderLine.variant_id == Variant.id,
+        Order.status == OrderStatus.AWAITING_PAYMENT,
+        Order.hold_until > func.now(),
+    )
+    .correlate_except(OrderLine, Order)
+    .scalar_subquery()
+)
