@@ -1,9 +1,11 @@
 import { Link, type ShouldRevalidateFunctionArgs, useSearchParams } from "react-router";
 import { api, load, origin, patience, type Product } from "../api.server";
 import { findVariant, linkWith, priceText, readChoice, stockText } from "../choice";
+import { AddToBasket } from "../components/AddToBasket";
 import { PatternStrip } from "../components/PatternStrip";
 import { Picture } from "../components/Picture";
 import { ProductGrid } from "../components/ProductGrid";
+import { SaveButton } from "../components/SaveButton";
 import { describePage } from "../seo";
 import type { Route } from "./+types/product";
 
@@ -172,7 +174,8 @@ export default function ProductPage({ loaderData: { product } }: Route.Component
             <p className={`stock stock-${stock.tone}`} role="status">
               {stock.text}
             </p>
-            <p className="note">Online ordering is not open yet. For now, have a look round.</p>
+            <AddToBasket product={product} choice={choice} />
+            <SaveButton slug={product.slug} name={product.name} />
 
             <h2>Good to know</h2>
             <p>{product.details}</p>

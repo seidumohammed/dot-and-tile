@@ -1,4 +1,4 @@
-"""Wipe the shop and load the made-up catalogue again.
+"""Wipe the shop and load the sample catalogue again.
 
     python -m seed.load
     python -m seed.load --if-empty
@@ -154,6 +154,9 @@ def main() -> None:
         if "--if-empty" in sys.argv and session.query(models.Product).count():
             print("The shop already has products, so nothing was changed")
             return
+        local = session.get_bind().url.host in {"127.0.0.1", "localhost"}
+        if not local and session.query(models.Account).count():
+            sys.exit("Stopped: this database has customers in it.")
         empty(session)
         load(session)
         count = session.query(models.Product).count()

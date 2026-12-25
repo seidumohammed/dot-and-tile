@@ -13,9 +13,11 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    Index,
     MetaData,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import (
     DeclarativeBase,
@@ -197,5 +199,158 @@ class StockMovement(Base):
     )
     note: Mapped[str] = mapped_column(default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Account(Base):
+    __tablename__ = "account"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # Always lower case, so one address cannot have two accounts.
+    email: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]
+    confirmed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    # For the newest confirmation link. Older links stop working.
+    confirm_key_hash: Mapped[str | None]
+    confirm_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class SignIn(Base):
+    """One signed-in browser. Deleting the row signs it out."""
+
+    __tablename__ = "sign_in"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    # The key itself is only in the shopper's cookie.
+    key_hash: Mapped[str] = mapped_column(unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    account: Mapped[Account] = relationship()
+
+
+class PasswordReset(Base):
+    """A link that was emailed to someone who forgot their password."""
+
+    __tablename__ = "password_reset"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    key_hash: Mapped[str] = mapped_column(unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    account: Mapped[Account] = relationship()
+
+
+class Attempt(Base):
+    """One try at something that is limited, such as a password."""
+
+    __tablename__ = "attempt"
+    __table_args__ = (Index("ix_attempt_what_at", "what", "at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    what: Mapped[str]
+    at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class Basket(Base):
+    """A basket belongs to an account or to a guest, never to both."""
+
+    __tablename__ = "basket"
+    __table_args__ = (
+        CheckConstraint(
+            "num_nonnulls(account_id, guest_key_hash) = 1", name="one_owner"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), unique=True
+    )
+    guest_key_hash: Mapped[str | None] = mapped_column(unique=True)
+    changed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    lines: Mapped[list["BasketLine"]] = relationship(
+        order_by="BasketLine.added_at, BasketLine.variant_id",
+        passive_deletes=True,
+    )
+
+
+class BasketLine(Base):
+    __tablename__ = "basket_line"
+    __table_args__ = (
+        CheckConstraint("quantity > 0", name="quantity_positive"),
+    )
+
+    basket_id: Mapped[int] = mapped_column(
+        ForeignKey("basket.id", ondelete="CASCADE"), primary_key=True
+    )
+    variant_id: Mapped[int] = mapped_column(
+        ForeignKey("variant.id"), primary_key=True, index=True
+    )
+    quantity: Mapped[int]
+    # Used only to say that a price has changed, never to charge.
+    price_seen: Mapped[int]
+    added_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    variant: Mapped[Variant] = relationship()
+
+
+class Address(Base):
+    __tablename__ = "address"
+    __table_args__ = (
+        # The database allows one usual address for each account.
+        Index(
+            "uq_address_usual",
+            "account_id",
+            unique=True,
+            postgresql_where=text("is_usual"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    full_name: Mapped[str]
+    phone: Mapped[str]
+    street: Mapped[str]
+    area: Mapped[str]
+    town: Mapped[str]
+    region: Mapped[str]
+    digital_address: Mapped[str]
+    is_usual: Mapped[bool] = mapped_column(default=False)
+
+
+class Wish(Base):
+    """A product someone has saved for later."""
+
+    __tablename__ = "wish"
+
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), primary_key=True
+    )
+    product_id: Mapped[int] = mapped_column(
+        ForeignKey("product.id"), primary_key=True, index=True
+    )
+    added_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

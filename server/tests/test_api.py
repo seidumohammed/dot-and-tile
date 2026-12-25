@@ -2,7 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, event, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Product, StockMovement, StockReason, Variant
@@ -169,18 +169,9 @@ def test_unknown_page_is_404(client, group):
         ("/api/products/tee-night-bus", 7),
     ],
 )
-def test_query_count_stays_fixed(client, connection, path, limit):
-    seen: list[str] = []
-
-    def note(conn: Connection, cursor, statement: str, *rest) -> None:
-        if statement.split()[0] in {"SELECT", "WITH"}:
-            seen.append(statement)
-
-    event.listen(connection, "before_cursor_execute", note)
-    try:
+def test_query_count_stays_fixed(client, count_queries, path, limit):
+    with count_queries() as seen:
         get(client, path)
-    finally:
-        event.remove(connection, "before_cursor_execute", note)
     assert len(seen) == limit
 
 

@@ -72,7 +72,8 @@ jobs:
           done
           docker run -d --name shop --network shop --memory 512m -p 10000:10000 \
             -e DATABASE_URL=postgresql://dot_tile:dev_dot_tile@db/dot_tile \
-            -e DEMO_MODE=true shop
+            -e DEMO_MODE=true -e MAIL_TO_LOG=true \
+            -e SITE_URL=https://shop.example shop
           for _ in $(seq 60); do
             curl -fs localhost:10000/healthz && break
             sleep 1
@@ -80,6 +81,7 @@ jobs:
           curl -fs localhost:10000/ | grep -q "Pick a pattern"
           curl -fs "localhost:10000/shop?q=cushon" | grep -q "Cushion in Night Bus"
           curl -fsI localhost:10000/pictures/mug-night-bus-800.webp
+          python3 scripts/try_shop.py http://localhost:10000 https://shop.example
           docker stats --no-stream shop
       - if: failure()
         run: docker logs shop

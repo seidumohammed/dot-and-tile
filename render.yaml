@@ -1,4 +1,4 @@
-# Render reads this file to create the live demo. The database is on Neon, because Render's
+# Render reads this file to create the live shop. The database is on Neon, because Render's
 # own free database is deleted after 30 days.
 services:
   - type: web
@@ -13,6 +13,13 @@ services:
       - key: DATABASE_URL
         sync: false # Render asks for this once. Paste the Neon connection string there.
       - key: DEMO_MODE
-        value: "true" # Lets an empty shop be filled with the made-up products.
+        value: "true" # Lets an empty shop be filled with the sample products.
+      # Password reset emails and the privacy page. See docs/go-live.md.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
       - key: ALLOW_INDEXING
         value: "false" # Set to "true" to let search engines list the shop.

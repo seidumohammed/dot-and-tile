@@ -1,8 +1,9 @@
 """What the API sends back."""
 
-from typing import Literal
+import re
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 Availability = Literal["in_stock", "low", "sold_out"]
 FilterName = Literal["category", "pattern", "colour", "size", "max_price"]
@@ -130,3 +131,202 @@ class PatternPage(BaseModel):
     products: list[ProductCard]
     # Names of the items that are not made in this pattern.
     not_made: list[str]
+
+
+class Problems(BaseModel):
+    """What to put right. The field "form" means the form as a whole."""
+
+    problems: dict[str, str]
+
+
+class Me(BaseModel):
+    """What the top of every page shows."""
+
+    # Empty for a guest.
+    email: str | None
+    # Has the shopper shown that the email is theirs?
+    confirmed: bool
+    basket_count: int
+    # The addresses of saved products.
+    wished: list[str]
+
+
+class Key(BaseModel):
+    """The secret for a cookie. It is shown once and never stored."""
+
+    key: str
+
+
+def clean_email(value: str) -> str:
+    value = value.strip().lower()
+    if len(value) > 254 or not re.fullmatch(
+        r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+", value
+    ):
+        raise ValueError("Enter an email address, such as ama@example.com")
+    return value
+
+
+def check_new_password(value: str) -> str:
+    if len(value) < 12:
+        raise ValueError("Use at least 12 characters. A few words work well.")
+    if len(value) > 128:
+        raise ValueError("Use at most 128 characters.")
+    return value
+
+
+Email = Annotated[str, AfterValidator(clean_email)]
+NewPassword = Annotated[str, AfterValidator(check_new_password)]
+# Long input is refused before the slow password check.
+OldPassword = Annotated[str, Field(max_length=128)]
+
+
+class SignUp(BaseModel):
+    email: Email
+    password: NewPassword
+
+
+class SignIn(BaseModel):
+    email: Email
+    password: OldPassword
+
+
+class PasswordChange(BaseModel):
+    current: OldPassword
+    new: NewPassword
+
+
+class BasketAdd(BaseModel):
+    sku: str = Field(max_length=80)
+    quantity: int = Field(1, ge=1, le=100)
+
+
+class BasketSet(BaseModel):
+    quantity: int = Field(ge=1, le=100)
+
+
+class BasketChange(BaseModel):
+    # Why the basket has fewer than were asked for.
+    message: str | None
+    # Set when this change started a guest's basket.
+    new_key: str | None
+
+
+class BasketLineOut(BaseModel):
+    sku: str
+    product: str
+    name: str
+    size: str
+    colour: ColourOut | None
+    picture: str
+    price: int
+    # The price when it was added, if that was different.
+    old_price: int | None
+    quantity: int
+    # The highest quantity that can be chosen now.
+    most: int
+    total: int
+    problem: Literal["gone", "sold_out", "fewer"] | None
+    left: int | None
+
+
+class BasketOut(BaseModel):
+    lines: list[BasketLineOut]
+    # Leaves out what cannot be bought.
+    subtotal: int
+    # True when everything in it can be bought as it is.
+    ready: bool
+
+
+REGIONS = (
+    "Ahafo",
+    "Ashanti",
+    "Bono",
+    "Bono East",
+    "Central",
+    "Eastern",
+    "Greater Accra",
+    "North East",
+    "Northern",
+    "Oti",
+    "Savannah",
+    "Upper East",
+    "Upper West",
+    "Volta",
+    "Western",
+    "Western North",
+)
+
+
+def filled(value: str) -> str:
+    value = " ".join(value.split())
+    if not value:
+        raise ValueError("Fill this in.")
+    if len(value) > 100:
+        raise ValueError("Use at most 100 characters.")
+    return value
+
+
+def clean_phone(value: str) -> str:
+    digits = re.sub(r"[\s().-]", "", value)
+    match = re.fullmatch(r"(?:\+?233|0)([235]\d{8})", digits)
+    if not match:
+        raise ValueError("Enter a Ghana mobile number, such as 020 000 0000")
+    return f"+233{match[1]}"
+
+
+def check_region(value: str) -> str:
+    if value not in REGIONS:
+        raise ValueError("Choose a region.")
+    return value
+
+
+def clean_digital_address(value: str) -> str:
+    value = re.sub(r"[\s-]", "", value).upper()
+    if not value:
+        return ""
+    match = re.fullmatch(r"([A-Z][A-Z0-9])(\d{3,4})(\d{4})", value)
+    if not match:
+        raise ValueError("Enter it like GA-123-4567, or leave it empty.")
+    return "-".join(match.groups())
+
+
+Filled = Annotated[str, AfterValidator(filled)]
+
+
+class AddressIn(BaseModel):
+    full_name: Filled
+    phone: Annotated[str, AfterValidator(clean_phone)]
+    street: Filled
+    area: Filled
+    town: Filled
+    region: Annotated[str, AfterValidator(check_region)]
+    # GhanaPostGPS. Many people do not know theirs.
+    digital_address: Annotated[str, AfterValidator(clean_digital_address)] = ""
+
+
+class AddressOut(AddressIn):
+    id: int
+    is_usual: bool
+
+
+class FormHelp(BaseModel):
+    """What the address form offers."""
+
+    regions: list[str]
+
+
+class ResetRequest(BaseModel):
+    email: Email
+
+
+class ResetUse(BaseModel):
+    key: str = Field(max_length=100)
+    new: NewPassword
+
+
+class Confirmation(BaseModel):
+    key: str = Field(max_length=100)
+
+
+class AccountDeletion(BaseModel):
+    password: OldPassword

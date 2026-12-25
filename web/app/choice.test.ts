@@ -29,7 +29,11 @@ const tee = {
   ],
 } as Product;
 
-const mug = { colours: [], sizes: ["300 ml"], variants: [variant("300 ml", null)] } as unknown as Product;
+const mug = {
+  colours: [],
+  sizes: ["300 ml", "450 ml"],
+  variants: [variant("300 ml", null), variant("450 ml", null)],
+} as unknown as Product;
 
 const choose = (product: Product, text: string) => readChoice(product, new URLSearchParams(text));
 
@@ -53,6 +57,11 @@ describe("readChoice", () => {
 
   it("works for items with no colours", () => {
     expect(choose(mug, "size=300+ml").variant?.sku).toBe("300 ml-null");
+  });
+
+  it("chooses the size when there is only one", () => {
+    const poster = { colours: [], sizes: ["A3"], variants: [variant("A3", null)] };
+    expect(choose(poster as unknown as Product, "").variant?.sku).toBe("A3-null");
   });
 
   it("ignores values the product does not have", () => {

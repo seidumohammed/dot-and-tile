@@ -1,12 +1,13 @@
 import os
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 from pathlib import Path
 
 import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Connection, Engine, create_engine, text
+from sqlalchemy import Connection, Engine, create_engine, event, text
 from sqlalchemy.orm import Session
 
 from app.db import get_session
@@ -61,3 +62,26 @@ def client(session: Session) -> Iterator[TestClient]:
     app.dependency_overrides[get_session] = lambda: session
     yield TestClient(app)
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def count_queries(
+    connection: Connection,
+) -> Callable[[], AbstractContextManager[list[str]]]:
+    """Return a tool that lists the queries made while it is open."""
+
+    @contextmanager
+    def listen() -> Iterator[list[str]]:
+        seen = []
+
+        def note(_c, _cursor, statement, *_rest) -> None:
+            if statement.lstrip().startswith(("SELECT", "WITH")):
+                seen.append(statement)
+
+        event.listen(connection, "before_cursor_execute", note)
+        try:
+            yield seen
+        finally:
+            event.remove(connection, "before_cursor_execute", note)
+
+    return listen

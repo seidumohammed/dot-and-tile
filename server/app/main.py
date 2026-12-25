@@ -3,17 +3,23 @@
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
 
-from app import catalogue, listing, schemas
+from app import catalogue, listing, private, schemas
 from app.db import get_session
+from app.problems import ShopperError, answer_bad_input, answer_problem
 
 app = FastAPI(
     title="Dot & Tile",
     version="0.1.0",
     # Short names make the generated TypeScript types easy to read.
     generate_unique_id_function=lambda route: route.name,
+    responses={"4XX": {"model": schemas.Problems}},
 )
+app.add_exception_handler(ShopperError, answer_problem)
+app.add_exception_handler(RequestValidationError, answer_bad_input)
+app.include_router(private.router)
 
 Database = Annotated[Session, Depends(get_session)]
 Wanted = Annotated[schemas.Filters, Query()]

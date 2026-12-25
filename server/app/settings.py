@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -19,6 +19,23 @@ class Settings(BaseSettings):
     )
     # Commands that wipe and rebuild data refuse to run without this.
     demo_mode: bool = False
+    # The public address, for links in emails. It never comes from a
+    # visit, because a visitor could then put their own site in a link.
+    # Render sets the second name by itself.
+    site_url: str = Field(
+        "http://localhost:5680",
+        validation_alias=AliasChoices("SITE_URL", "RENDER_EXTERNAL_URL"),
+    )
+    brevo_api_key: str = ""
+    mail_from: str = ""
+    # Writes emails to the log. For local work only, because anyone who
+    # reads a reset link can use it.
+    mail_to_log: bool = False
+
+    @field_validator("site_url")
+    @classmethod
+    def drop_the_last_slash(cls, url: str) -> str:
+        return url.rstrip("/")
 
     @field_validator("database_url")
     @classmethod

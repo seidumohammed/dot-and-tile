@@ -12,11 +12,13 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  type ShouldRevalidateFunctionArgs,
   useRouteLoaderData,
 } from "react-router";
 import type { Route } from "./+types/root";
 import { loadMenu, origin } from "./api.server";
 import { SearchBox } from "./components/SearchBox";
+import { readMe } from "./visit.server";
 import "./app.css";
 
 export const links: Route.LinksFunction = () => [
@@ -30,24 +32,30 @@ export const links: Route.LinksFunction = () => [
   })),
 ];
 
-export async function loader() {
-  return { ...(await loadMenu()), origin };
+export async function loader({ request }: Route.LoaderArgs) {
+  const [menu, me] = await Promise.all([loadMenu(), readMe(request)]);
+  return { ...menu, me, origin };
 }
 
 export const headers: Route.HeadersFunction = () => ({
+  // The top of every page shows the shopper's own basket, so no shared copy may be kept.
+  "Cache-Control": "private, no-cache",
   "X-Content-Type-Options": "nosniff",
   "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  // A made-up shop should not turn up in searches as a real one, unless we decide so.
+  // Stay out of searches until the shop can take orders.
   ...(process.env.ALLOW_INDEXING === "true" ? {} : { "X-Robots-Tag": "noindex" }),
 });
 
-// The menu is the same on every page, so moving between pages does not fetch it again.
-export const shouldRevalidate = () => false;
+// The menu is the same on every page, so moving between pages does not fetch it again. Only a
+// sent form can change who is signed in or how full the basket is.
+export const shouldRevalidate = ({ formMethod }: ShouldRevalidateFunctionArgs) =>
+  formMethod !== undefined && formMethod !== "GET";
 
 export function Layout({ children }: { children: ReactNode }) {
   // Missing when the API is down. The page still needs its header then.
   const menu = useRouteLoaderData<typeof loader>("root");
+  const count = menu?.me.basket_count ?? 0;
   return (
     <html lang="en-GB">
       <head>
@@ -69,7 +77,21 @@ export function Layout({ children }: { children: ReactNode }) {
             Dot &amp; Tile
           </Link>
           <SearchBox />
-          <nav aria-label="Shop">
+          <nav className="yours" aria-label="Yours">
+            <NavLink to={menu?.me.email ? "/account" : "/sign-in"}>
+              {menu?.me.email ? "Account" : "Sign in"}
+            </NavLink>
+            <NavLink to="/basket">
+              Basket
+              {count > 0 && (
+                <span className="basket-count">
+                  {count}
+                  <span className="unseen">{count === 1 ? " item" : " items"}</span>
+                </span>
+              )}
+            </NavLink>
+          </nav>
+          <nav className="kinds" aria-label="Shop">
             <ul>
               {menu?.categories.map(({ slug, name }) => (
                 <li key={slug}>
@@ -91,9 +113,10 @@ export function Layout({ children }: { children: ReactNode }) {
         </main>
         <footer className="bottom">
           <p>
-            Dot &amp; Tile is a made-up shop, built as a portfolio project. Nothing here is really
-            for sale.
+            Dot &amp; Tile is getting ready to open. You can save a basket, but we do not take
+            orders or payments yet.
           </p>
+          <Link to="/privacy">Privacy</Link>
         </footer>
         <ScrollRestoration />
         <Scripts />

@@ -7,6 +7,9 @@ import * as build from "./build/server/index.js";
 
 const app = express();
 app.disable("x-powered-by");
+// The host receives https and passes the visit on as http, with a note that says so. The shop
+// refuses forms sent from another address, and without the note its own address looks wrong.
+app.set("trust proxy", 1);
 app.use(compression());
 
 // These names change whenever the contents do, so a browser never needs to ask again.

@@ -27,6 +27,9 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   margin: 0;
   background: #fff;
   color: var(--ink);
@@ -76,6 +79,11 @@ a {
 :focus-visible {
   outline: 3px solid var(--cobalt);
   outline-offset: 3px;
+}
+
+main {
+  /* Keeps the footer at the bottom of a short page. */
+  flex: 1 0 auto;
 }
 
 main:focus {
@@ -136,8 +144,22 @@ main:focus {
   fill: var(--yellow);
 }
 
-.top nav {
-  flex: 0 1 32rem;
+.top .kinds {
+  flex: 0 1 30rem;
+}
+
+.top .yours {
+  display: flex;
+  gap: 0 1.25rem;
+}
+
+.basket-count {
+  min-width: 1.5rem;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  background: var(--yellow);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .top nav ul {
@@ -663,6 +685,251 @@ a.strip-item:hover .strip-print {
   font-weight: 400;
 }
 
+/* Buttons that send something */
+
+button {
+  font: inherit;
+}
+
+button.button {
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.button:disabled {
+  background: var(--mist);
+  color: var(--slate);
+  cursor: default;
+}
+
+button.button-danger {
+  background: var(--red);
+}
+
+button.button-danger:hover {
+  background: var(--ink);
+}
+
+button.button-quiet {
+  border: 1px solid var(--edge);
+  background: none;
+  color: var(--ink);
+}
+
+button.button-quiet:hover {
+  border-color: var(--ink);
+  background: none;
+}
+
+.plain-button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cobalt);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.buy {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.save:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.save svg {
+  flex: none;
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.save[aria-pressed="true"] svg {
+  fill: var(--red);
+  stroke: var(--red);
+}
+
+/* The card's link covers the whole card, so lift this button above it. */
+.card .save {
+  position: relative;
+  z-index: 1;
+}
+
+/* Forms */
+
+.narrow {
+  max-width: 36rem;
+}
+
+.form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.line select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.field [aria-invalid] {
+  border: 2px solid var(--red);
+}
+
+.problem {
+  color: var(--red);
+  font-weight: 500;
+}
+
+.form-end,
+.line-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+}
+
+.after {
+  margin-top: 1.25rem;
+}
+
+/* Basket and account */
+
+.basket {
+  display: grid;
+  gap: 2rem;
+  margin-top: 1.75rem;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.line h2 {
+  font: 600 1.0625rem/1.35 var(--body);
+  letter-spacing: 0;
+}
+
+.line h2 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.line h2 a:hover {
+  text-decoration: underline;
+}
+
+.line-tools form {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.line select {
+  width: auto;
+  min-height: 2.75rem;
+}
+
+.line-tools {
+  margin-top: 0.5rem;
+}
+
+.line-total {
+  font-weight: 600;
+}
+
+.summary {
+  display: grid;
+  align-content: start;
+  align-self: start;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  background: var(--mist);
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.account-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.addresses {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.addresses li {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+}
+
+.addresses address {
+  font-style: normal;
+}
+
+.addresses .tag {
+  margin: 0 0 0.5rem;
+}
+
+.plain-links a {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
 /* Errors and footer */
 
 .message {
@@ -679,14 +946,90 @@ a.strip-item:hover .strip-print {
   color: #fff;
 }
 
+.bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
 .bottom p {
   max-width: 45rem;
 }
 
-@media (max-width: 759px) {
-  .top nav {
+.bottom a {
+  color: inherit;
+}
+
+/* Asks a new shopper to confirm their email */
+
+.confirm {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--yellow);
+}
+
+.confirm h2 {
+  font-size: 1.125rem;
+}
+
+.confirm > * + * {
+  margin-top: 0.5rem;
+}
+
+/* Pages that are mostly reading */
+
+.words h2 {
+  margin-top: 2.5rem;
+  font-size: 1.375rem;
+}
+
+.words p:not(.lead),
+.words dl {
+  margin: 0.75rem 0 0;
+}
+
+.words dt {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
+.words dd {
+  margin: 0;
+}
+
+@media (min-width: 1120px) {
+  .top .yours {
+    order: 1;
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--line);
+  }
+}
+
+@media (max-width: 1119px) {
+  .top .kinds {
     flex-basis: 100%;
     order: 1;
+  }
+}
+
+@media (max-width: 759px) {
+  .top .search {
+    flex-basis: 100%;
+    max-width: none;
+    order: 1;
+    margin-block: 0.25rem;
+  }
+
+  /* Keep the button within reach of a thumb. */
+  .buy {
+    position: sticky;
+    z-index: 1;
+    bottom: 0;
+    margin-inline: calc(-1 * var(--side));
+    padding: 0.75rem var(--side);
+    background: #fff;
+    border-top: 1px solid var(--line);
   }
 }
 
@@ -712,6 +1055,15 @@ a.strip-item:hover .strip-print {
     .filters form {
       padding-top: 0.25rem;
     }
+  }
+
+  .basket {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    gap: 3rem;
+  }
+
+  .line {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
   }
 
   .hero {

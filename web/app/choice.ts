@@ -17,7 +17,8 @@ export function readChoice(product: Product, search: URLSearchParams): Choice {
   const asked = search.get("colour");
   const known = product.colours.find((colour) => colour.slug === asked);
   const colour = (known ?? product.colours[0])?.slug ?? null;
-  const size = product.sizes.find((name) => name === search.get("size")) ?? null;
+  const only = product.sizes.length === 1 ? product.sizes[0] : undefined;
+  const size = product.sizes.find((name) => name === search.get("size")) ?? only ?? null;
   return { colour, size, variant: size ? findVariant(product, colour, size) : null };
 }
 

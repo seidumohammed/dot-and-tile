@@ -11,6 +11,27 @@ Never paste a password or connection string into a chat, an issue or a file in t
 3. **Render.** Choose **New**, then **Blueprint**, and pick the repository. Render reads `render.yaml` and asks for `DATABASE_URL`. Paste the Neon connection string there. If Render asks for a card or shows a price, stop and check that the plan is **Free**.
 4. **Wait for the first start.** It creates the tables and fills the shop. Later starts leave the data alone.
 
+## Email
+
+Render's free plan [blocks the usual email ports](https://render.com/docs/free), so the shop sends through [Brevo's](https://www.brevo.com/pricing/) web address instead. Its free plan allows 300 emails a day.
+
+1. Create a Brevo account.
+2. Add a sender under **Senders, domains, IPs** in the settings, and enter the code that Brevo emails to it.
+3. Create an API key under **SMTP & API**. Copy it straight away, and never put it in a file in this project or in a message.
+4. Send yourself a test. From the `server` folder, run `python -m app.try_email`. It asks for the key without showing or saving it.
+5. In Render, open the shop's **Environment** page and add `BREVO_API_KEY`, `MAIL_FROM` (the sender) and `CONTACT_EMAIL`.
+6. Once the new version is live, create an account with your own email and use "Forgotten your password?" to check the whole path.
+
+**Use your own domain before real customers arrive.** Brevo [replaces a free address](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders), such as Gmail, with one of its own. That is enough for a test, but shoppers would see an address they do not know. With a domain, [add Brevo's records to it](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC) and change `MAIL_FROM`.
+
+**If emails stop after some weeks,** Brevo may be blocking Render. It [learns which servers use the key](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security), and can block new ones after 30 days without a new address. Add the outbound addresses that Render lists for the shop to Brevo's **Authorized IPs**. The shop's log says "An email was not sent" when this happens.
+
+## Before real people sign up
+
+- Add `CONTACT_EMAIL`, so people have someone to write to.
+- Read the [privacy page](https://dot-and-tile.onrender.com/privacy) and check that every sentence is true for you.
+- Check whether you must register with Ghana's [Data Protection Commission](https://dataprotection.org.gh). This guide is not legal advice.
+
 ## Using SnapDeploy instead of Render
 
 Do steps 1 and 2 above, then:
@@ -41,6 +62,10 @@ Its free plan allows 100 running hours a month across all containers and 5 deplo
 | Name | Value | What it does |
 |---|---|---|
 | `DATABASE_URL` | from Neon | The database |
-| `DEMO_MODE` | `true` | Lets an empty shop be filled with made-up products |
-| `ALLOW_INDEXING` | `false` | Asks search engines to leave the shop out. The shop is made up, so this is off until you decide otherwise |
+| `DEMO_MODE` | `true` | Lets an empty shop be filled with sample products |
+| `ALLOW_INDEXING` | `false` | Asks search engines to leave the shop out. Leave it off until the shop can take orders |
+| `BREVO_API_KEY` | from Brevo | Sends password reset emails. Without it, the shop says it cannot send email |
+| `MAIL_FROM` | your sender address | The address emails come from. Brevo must have verified it |
+| `CONTACT_EMAIL` | your public address | Shown on the privacy page for questions and requests |
+| `MAIL_TO_LOG` | not set | Never set this on the live shop. It writes reset links to the log, where anyone who reads them can use them |
 | `SITE_URL` | not set | Needed on SnapDeploy, or with your own domain. Render supplies its own address |

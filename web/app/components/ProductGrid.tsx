@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { Card } from "../api.server";
 import { cedis } from "../money";
 import { Picture } from "./Picture";
+import { SaveButton } from "./SaveButton";
 
 type Props = {
   products: Card[];
@@ -9,6 +10,8 @@ type Props = {
   title?: "name" | "kind" | "pattern";
   /** Cards in a row on wide screens. */
   across?: 3 | 4 | 5;
+  /** Show a button on each card that takes it off the wish list. */
+  saving?: boolean;
 };
 
 /** Open the product in the colour on the card, when that is not its usual first colour. */
@@ -17,7 +20,7 @@ function address({ slug, colours, picture }: Card) {
   return `/products/${slug}${usual ? "" : `?colour=${picture.colour}`}`;
 }
 
-export function ProductGrid({ products, title = "name", across = 4 }: Props) {
+export function ProductGrid({ products, title = "name", across = 4, saving = false }: Props) {
   return (
     <ul className={`grid grid-${across}`}>
       {products.map((product) => (
@@ -46,6 +49,7 @@ export function ProductGrid({ products, title = "name", across = 4 }: Props) {
           </p>
           {product.availability === "low" && <p className="tag tag-low">Only a few left</p>}
           {product.availability === "sold_out" && <p className="tag">Sold out</p>}
+          {saving && <SaveButton slug={product.slug} name={product.name} />}
         </li>
       ))}
     </ul>

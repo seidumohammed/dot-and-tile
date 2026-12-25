@@ -1,10 +1,10 @@
 # Dot & Tile: full online shop
 
-Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 and 2 are built. The shop went live on 25 December 2026.
+Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 to 3 are built. The shop went live on 25 December 2026 with stages 1 and 2.
 
-Dot & Tile is a made-up shop that sells everyday things printed with its own patterns: cushions, tote bags, mugs, T-shirts, notebooks and posters. Shoppers can choose a product first, or choose a pattern first and see it on everything. Staff run the whole shop from a private area.
+Dot & Tile is a shop for everyday things printed with its own patterns: cushions, tote bags, mugs, T-shirts, notebooks and posters. Shoppers can choose a product first, or choose a pattern first and see it on everything. Staff run the whole shop from a private area.
 
-It is one shop, not a marketplace. The products are made up and no real money moves.
+It is one shop, not a marketplace. The products are samples and payments are in test mode, so no money moves yet.
 
 ## Why this shop
 
@@ -66,12 +66,12 @@ Each stage ends with passing tests and a browser check at desktop and phone size
 |---|---|---|
 | 1. Browse | Categories, patterns, product pages with sizes and colours, stock history, server-rendered pages, product drawings, automated checks | Data modelling, server rendering, image handling |
 | 2. Find and go live | Search that forgives spelling mistakes, filters, sorting, page details for search engines, first live version | PostgreSQL search, web performance, deployment |
-| 3. Basket and accounts | Basket without an account, joined to the account at sign-in, addresses, wish list | Sessions, security, joining data safely |
+| 3. Basket and accounts | Basket without an account, joined to the account at sign-in, addresses, wish list, email confirmation, password reset, account deletion | Sessions, security, joining data safely |
 | 4. Checkout | Delivery options, stock holds, Paystack test payment, signed webhooks, orders, load test | Concurrency, payments, load testing |
 | 5. Staff area | Products, picture uploads, stock, order packing and delivery, staff roles, activity log | Permissions, admin design, file uploads |
 | 6. After the sale | Order emails, tracking, cancellations, returns, full and part refunds | Order states, background jobs, failure handling |
 | 7. Selling more | Discount codes, reviews from real buyers only, low-stock alerts, sales reports | Business rules, reporting in SQL |
-| 8. Finish | Accessibility check, speed check, security check, one-click staff demo, case study | Running a finished product |
+| 8. Finish | Accessibility check, speed check, security check, staff area on a separate copy with sample data, case study | Running a finished product |
 
 The shop goes live after stage 2, so there is something to show early.
 
@@ -87,12 +87,17 @@ The shop goes live after stage 2, so there is something to show early.
 - Guests follow their order through a private link that cannot be guessed.
 - Staff see only what their role needs. Every staff change is logged.
 
-## Public demo
+## Real accounts, test payments
 
-- **Shoppers** can go all the way through checkout with a stand-in payment page. A made-up address is filled in for them and cannot be edited, so nobody's personal details are stored.
-- **Staff area** opens with one click and is view only.
-- A separate command rebuilds the demo data regularly, so one visitor cannot empty the shop. It is the only thing that may remove orders, and it refuses to run unless demo mode is on.
-- No email is sent. The staff area shows the emails that would have gone out.
+Decided on 25 December 2026. The shop is no longer a demo with made-up shoppers.
+
+- **Accounts are real.** People use their own email and address. That brings duties: a privacy page, password reset, and deletion of an account with everything in it.
+- **Payments stay in Paystack's test mode.** No money moves. Until that changes, the shop says plainly that it does not take real orders, so nobody waits for a parcel.
+- **Emails are real**, starting with email confirmation and password reset. Checkout will ask for a confirmed email. Order emails come in stage 6.
+- **Customer data is never rebuilt or wiped.** The command that loads sample products refuses a live database with customers in it.
+- **The staff area is private.** It holds real names and addresses, so there is no open one-click view. Visitors can be shown it with sample data on a separate copy.
+
+Before real money: real products, someone to print and deliver them, a verified Paystack business, refund terms, and advice on Ghana's data protection and tax rules. An account that has orders also needs its own deletion rule, because sales records must be kept for some time.
 
 ## Design
 
@@ -161,8 +166,8 @@ This is not a trademark check. Do one before using the name for a real business.
 
 ## Not planned
 
-Many sellers, real payments, several currencies, tax by country, live courier prices, gift cards, a mobile app and saved cards.
+Many sellers, real payments for now, several currencies, tax by country, live courier prices, gift cards, a mobile app and saved cards.
 
 ## Sample data
 
-About 8 patterns, 6 kinds of product and 40 to 50 products, with made-up shoppers and a few months of made-up orders. Names and addresses are invented.
+About 8 patterns, 6 kinds of product and 40 to 50 products, with invented shoppers and orders for local work and tests. None of it is loaded into the live shop, apart from the products.
