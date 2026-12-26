@@ -9,6 +9,9 @@ export const STAFF_STATE = {
   delivered: "Delivered",
 };
 
+/** A paid order may also have been called off. */
+export const ANY_STATE = { ...STAFF_STATE, cancelled: "Cancelled", expired: "Not sold", awaiting_payment: "Unpaid" };
+
 export const ROLE = {
   owner: "Owner",
   packer: "Packer",
@@ -25,5 +28,5 @@ export const ROLE_WORDS = {
 export type Result = { of: string; done?: string; problems?: Record<string, string> };
 
 /** The problems of one form, when a page has several. */
-export const problemsFor = (result: Result | undefined, of: string) =>
+export const problemsFor = (result: Result | null | undefined, of: string) =>
   result?.of === of ? (result.problems ?? {}) : {};

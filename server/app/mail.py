@@ -45,14 +45,19 @@ def deliver(key: str, sender: str, to: str, subject: str, text: str) -> None:
         pass
 
 
-def send(to: str, subject: str, text: str) -> None:
-    """Send one email. This runs after the shopper has their answer."""
+def post(to: str, subject: str, text: str) -> None:
+    """Send one email, or raise OSError."""
     settings = get_settings()
     if settings.mail_to_log:
         log.info("Email to %s: %s\n%s", to, subject, text)
         return
+    deliver(settings.brevo_api_key, settings.mail_from, to, subject, text)
+
+
+def send(to: str, subject: str, text: str) -> None:
+    """Send one email. This runs after the shopper has their answer."""
     try:
-        deliver(settings.brevo_api_key, settings.mail_from, to, subject, text)
+        post(to, subject, text)
     except OSError as error:
         # Says what went wrong, but not whose email it was.
         log.error("An email was not sent: %s", error)

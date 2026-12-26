@@ -17,11 +17,14 @@ from app import (
     packing,
     pictures,
     products,
+    refunds,
+    returns,
     stockroom,
     team,
+    worker,
 )
 from app import staff_schemas as forms
-from app.models import OrderStatus, Role
+from app.models import OrderStatus, ReturnStatus, Role
 from app.private import Database, Member, SessionKey
 
 router = APIRouter(prefix="/api/staff")
@@ -76,11 +79,21 @@ def prove_it_is_me(
 
 @router.get("/home")
 def read_staff_home(session: Database, me: Anyone) -> forms.StaffHome:
-    sees_orders = team.role_of(session, me) != Role.EDITOR
+    role = team.role_of(session, me)
+    sees_orders = role != Role.EDITOR
     orders = packing.counts(session) if sees_orders else {}
 
     def waiting(status: OrderStatus) -> int | None:
         return orders.get(status, 0) if sees_orders else None
+
+    def coming_back(status: ReturnStatus) -> int | None:
+        return (
+            session.scalar(
+                select(func.count()).where(models.Return.status == status)
+            )
+            if sees_orders
+            else None
+        )
 
     sold_out, low = session.execute(
         select(
@@ -94,6 +107,13 @@ def read_staff_home(session: Database, me: Anyone) -> forms.StaffHome:
         to_pack=waiting(OrderStatus.PAID),
         to_send=waiting(OrderStatus.PACKED),
         on_the_way=waiting(OrderStatus.SENT),
+        returns_asked=coming_back(ReturnStatus.ASKED),
+        returns_coming=coming_back(ReturnStatus.AGREED),
+        refunds_stuck=session.scalar(
+            select(func.count()).where(refunds.needs_a_look())
+        )
+        if role == Role.OWNER
+        else None,
         sold_out=sold_out,
         low=low,
         hidden=session.scalar(
@@ -120,11 +140,87 @@ def read_staff_order(
     return packing.read(session, me, number)
 
 
-@router.post("/orders/{number}/move", status_code=204)
+# The worker sends the emails and refunds that these leave behind.
+WAKES = [Depends(worker.wake_after)]
+
+
+@router.post("/orders/{number}/move", status_code=204, dependencies=WAKES)
 def move_order(
     number: str, form: forms.Move, session: Database, me: Packer
 ) -> None:
     packing.move(session, me, number, form)
+
+
+@router.post("/orders/{number}/cancel", status_code=204, dependencies=WAKES)
+def cancel_for_shopper(
+    number: str, form: forms.CancelOrder, session: Database, me: Owner
+) -> None:
+    packing.cancel(session, me, number, form)
+
+
+@router.post("/orders/{number}/refunds", status_code=204, dependencies=WAKES)
+def refund_part(
+    number: str, form: forms.GiveBack, session: Database, me: Owner
+) -> None:
+    packing.refund(session, me, number, form)
+
+
+@router.post(
+    "/orders/{number}/refunds/{refund_id}/again",
+    status_code=204,
+    dependencies=WAKES,
+)
+def refund_again(
+    number: str, refund_id: int, session: Database, me: Owner
+) -> None:
+    packing.refund_again(session, me, number, refund_id)
+
+
+@router.get("/refunds")
+def read_stuck_refunds(
+    session: Database, me: Owner
+) -> list[forms.StuckRefund]:
+    return packing.refunds_to_look_at(session)
+
+
+@router.get("/returns")
+def read_returns(
+    session: Database,
+    me: Packer,
+    status: Literal["asked", "agreed", "received", "refused"] = "asked",
+    page: PageNumber = 1,
+) -> forms.ReturnPage:
+    return returns.shelf(session, ReturnStatus(status), page)
+
+
+@router.post(
+    "/orders/{number}/returns/{return_id}/answer",
+    status_code=204,
+    dependencies=WAKES,
+)
+def answer_return(
+    number: str,
+    return_id: int,
+    form: forms.ReturnAnswer,
+    session: Database,
+    me: Packer,
+) -> None:
+    returns.decide(session, me, number, return_id, form)
+
+
+@router.post(
+    "/orders/{number}/returns/{return_id}/arrived",
+    status_code=204,
+    dependencies=WAKES,
+)
+def receive_return(
+    number: str,
+    return_id: int,
+    form: forms.Arrived,
+    session: Database,
+    me: Packer,
+) -> None:
+    returns.receive(session, me, number, return_id, form)
 
 
 @router.get("/stock")

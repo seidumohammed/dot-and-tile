@@ -370,7 +370,7 @@ def test_deleting_an_account_leaves_nothing(client, join_up, inbox, session):
         for table in models.Base.metadata.sorted_tables
         if "account_id" in table.c
     ]
-    assert len(owned) == 8
+    assert len(owned) == 9
     for table in owned:
         owners = session.scalars(select(table.c.account_id)).all()
         assert set(owners) <= {kofis}, table.name

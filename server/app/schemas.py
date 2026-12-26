@@ -6,7 +6,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
-from app.models import Role
+from app.models import ReturnReason, ReturnStatus, Role
 
 Availability = Literal["in_stock", "low", "sold_out"]
 FilterName = Literal["category", "pattern", "colour", "size", "max_price"]
@@ -383,6 +383,7 @@ OrderState = Literal[
 
 
 class OrderLineOut(BaseModel):
+    id: int
     product: str
     name: str
     size: str
@@ -403,6 +404,56 @@ class PostalAddress(BaseModel):
     digital_address: str
 
 
+class OrderSteps(BaseModel):
+    """When each step happened, as far as the order has come."""
+
+    paid: datetime | None
+    packed: datetime | None
+    sent: datetime | None
+    delivered: datetime | None
+
+
+class RefundOut(BaseModel):
+    id: int
+    amount: int
+    reason: str
+    status: Literal["waiting", "sent", "done", "failed"]
+    at: datetime
+
+
+class ReturnLineOut(BaseModel):
+    line: int
+    quantity: int
+    good: int
+    damaged: int
+
+
+class ReturnOut(BaseModel):
+    id: int
+    status: ReturnStatus
+    reason: ReturnReason
+    note: str
+    answer: str
+    lines: list[ReturnLineOut]
+    at: datetime
+
+
+class Returnable(BaseModel):
+    line: int
+    most: int
+
+
+class ReturnLineIn(BaseModel):
+    line: int
+    quantity: int = Field(ge=1, le=100)
+
+
+class ReturnIn(BaseModel):
+    reason: ReturnReason
+    note: str = Field("", max_length=500)
+    lines: list[ReturnLineIn] = Field(max_length=100)
+
+
 class OrderOut(BaseModel):
     number: str
     status: OrderState
@@ -416,7 +467,15 @@ class OrderOut(BaseModel):
     address: PostalAddress
     # Set while the order can still be paid.
     pay_url: str | None
-    refund: Literal["waiting", "sent", "done", "failed"] | None
+    can_cancel: bool
+    steps: OrderSteps
+    courier: str
+    tracking: str
+    refunds: list[RefundOut]
+    returns: list[ReturnOut]
+    # Until when, and how many of each line, can still be sent back.
+    return_until: datetime | None
+    returnable: list[Returnable]
 
 
 class OrderCard(BaseModel):

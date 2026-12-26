@@ -38,6 +38,16 @@ export default function Privacy({ loaderData: { contact } }: Route.ComponentProp
           your name, number and address from them. The items, amounts and region stay, so our
           stock and money still add up.
         </dd>
+        <dt>Returns</dt>
+        <dd>
+          Why you want to send something back, in your words, and our answer. Both are removed if
+          you delete your account.
+        </dd>
+        <dt>Emails about your orders</dt>
+        <dd>
+          We keep a copy so it can be sent again if sending fails, and clear it after about 30
+          days.
+        </dd>
         <dt>Sign-in attempts</dt>
         <dd>
           To stop people guessing passwords. We count them for up to a day and clear old ones
@@ -55,7 +65,7 @@ export default function Privacy({ loaderData: { contact } }: Route.ComponentProp
       <h2>Who sees it in the shop</h2>
       <p>
         Only people who pack orders, and the shop’s owners, can see your name, number and address
-        on an order. Once it is delivered, only owners can. We keep a list of what staff change,
+        on an order. Once nothing more has to reach you, only owners can. We keep a list of what staff change,
         without your details in it.
       </p>
 

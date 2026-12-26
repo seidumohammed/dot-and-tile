@@ -26,6 +26,8 @@ export default [
     route("password", "routes/staff/password.tsx"),
     route("orders", "routes/staff/orders.tsx"),
     route("orders/:number", "routes/staff/order.tsx"),
+    route("returns", "routes/staff/returns.tsx"),
+    route("refunds", "routes/staff/refunds.tsx"),
     route("stock", "routes/staff/stock.tsx"),
     route("stock/:sku", "routes/staff/stock-card.tsx"),
     route("products", "routes/staff/products.tsx"),

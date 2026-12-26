@@ -10,7 +10,16 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Depends, Header
 from sqlalchemy.orm import Session
 
-from app import accounts, baskets, mail, models, saved, schemas, team
+from app import (
+    accounts,
+    baskets,
+    mail,
+    models,
+    saved,
+    schemas,
+    team,
+    worker,
+)
 from app.db import get_session
 from app.problems import ShopperError
 
@@ -96,7 +105,12 @@ def change_password(
     )
 
 
-@router.post("/account/delete", status_code=204)
+@router.post(
+    "/account/delete",
+    status_code=204,
+    # Orders that have not left are refunded.
+    dependencies=[Depends(worker.wake_after)],
+)
 def delete_account(
     form: schemas.AccountDeletion, session: Database, account: Member
 ) -> None:

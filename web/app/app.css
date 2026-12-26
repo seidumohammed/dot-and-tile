@@ -1393,6 +1393,114 @@ button.button-quiet:hover {
   }
 }
 
+/* After the sale */
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  max-width: 44rem;
+  margin-block: 1.5rem 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  padding-top: 0.75rem;
+  border-top: 0.3rem solid var(--line);
+  color: var(--slate);
+}
+
+.timeline li.is-done {
+  border-color: var(--cobalt);
+  color: var(--ink);
+}
+
+/* Four dates side by side do not fit a phone. */
+@media (max-width: 559px) {
+  .timeline {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .timeline li {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: 0.35rem;
+    padding-left: 0.85rem;
+    border-top: 0;
+    border-left: 0.3rem solid var(--line);
+  }
+}
+
+.aftercare {
+  margin-top: 2rem;
+}
+
+.aftercare > * + * {
+  margin-top: 0.75rem;
+}
+
+.aftercare h2 {
+  font-size: 1.25rem;
+}
+
+.aftercare > ul > li {
+  padding-block: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.fold {
+  margin-top: 1rem;
+}
+
+.fold summary {
+  width: fit-content;
+  padding-block: 0.6rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.fold > :not(summary) {
+  margin-top: 0.75rem;
+}
+
+.choices {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.choices,
+.counts {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend,
+.counts legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+}
+
+.counts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 9rem));
+  gap: 0.75rem;
+}
+
 /* Errors and footer */
 
 .message {

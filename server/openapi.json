@@ -1490,6 +1490,121 @@
         }
       }
     },
+    "/api/orders/{number}/returns": {
+      "post": {
+        "summary": "Ask For Return",
+        "operationId": "ask_for_return",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/orders/{number}/returns/{return_id}/withdraw": {
+      "post": {
+        "summary": "Withdraw Return",
+        "operationId": "withdraw_return",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Return Id"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
     "/api/staff/me": {
       "get": {
         "summary": "Read Staff Me",
@@ -1809,6 +1924,437 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/Move"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/orders/{number}/cancel": {
+      "post": {
+        "summary": "Cancel For Shopper",
+        "operationId": "cancel_for_shopper",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelOrder"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/orders/{number}/refunds": {
+      "post": {
+        "summary": "Refund Part",
+        "operationId": "refund_part",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiveBack"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/orders/{number}/refunds/{refund_id}/again": {
+      "post": {
+        "summary": "Refund Again",
+        "operationId": "refund_again",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Refund Id"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/refunds": {
+      "get": {
+        "summary": "Read Stuck Refunds",
+        "operationId": "read_stuck_refunds",
+        "parameters": [
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StuckRefund"
+                  },
+                  "title": "Response Read Stuck Refunds"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/returns": {
+      "get": {
+        "summary": "Read Returns",
+        "operationId": "read_returns",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "asked",
+                "agreed",
+                "received",
+                "refused"
+              ],
+              "type": "string",
+              "default": "asked",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnPage"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/orders/{number}/returns/{return_id}/answer": {
+      "post": {
+        "summary": "Answer Return",
+        "operationId": "answer_return",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Return Id"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnAnswer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problems"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/staff/orders/{number}/returns/{return_id}/arrived": {
+      "post": {
+        "summary": "Receive Return",
+        "operationId": "receive_return",
+        "parameters": [
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Number"
+            }
+          },
+          {
+            "name": "return_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Return Id"
+            }
+          },
+          {
+            "name": "X-Session",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Session"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Arrived"
               }
             }
           }
@@ -3560,6 +4106,50 @@
         ],
         "title": "AddressOut"
       },
+      "Arrived": {
+        "properties": {
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ArrivedLine"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "lines"
+        ],
+        "title": "Arrived"
+      },
+      "ArrivedLine": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "good": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Good"
+          },
+          "damaged": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Damaged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "good",
+          "damaged"
+        ],
+        "title": "ArrivedLine"
+      },
       "BasketAdd": {
         "properties": {
           "sku": {
@@ -3763,6 +4353,19 @@
           "quantity"
         ],
         "title": "BasketSet"
+      },
+      "CancelOrder": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CancelOrder"
       },
       "CatalogueOut": {
         "properties": {
@@ -3995,6 +4598,31 @@
         "title": "FormHelp",
         "description": "What the address form offers."
       },
+      "GiveBack": {
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "seen": {
+            "type": "integer",
+            "title": "Seen"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "reason",
+          "seen"
+        ],
+        "title": "GiveBack"
+      },
       "Key": {
         "properties": {
           "key": {
@@ -4190,6 +4818,16 @@
           },
           "to": {
             "$ref": "#/components/schemas/OrderStatus"
+          },
+          "courier": {
+            "type": "string",
+            "title": "Courier",
+            "default": ""
+          },
+          "tracking": {
+            "type": "string",
+            "title": "Tracking",
+            "default": ""
           }
         },
         "type": "object",
@@ -4422,6 +5060,10 @@
       },
       "OrderLineOut": {
         "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
           "product": {
             "type": "string",
             "title": "Product"
@@ -4457,6 +5099,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "product",
           "name",
           "size",
@@ -4534,22 +5177,53 @@
             ],
             "title": "Pay Url"
           },
-          "refund": {
+          "can_cancel": {
+            "type": "boolean",
+            "title": "Can Cancel"
+          },
+          "steps": {
+            "$ref": "#/components/schemas/OrderSteps"
+          },
+          "courier": {
+            "type": "string",
+            "title": "Courier"
+          },
+          "tracking": {
+            "type": "string",
+            "title": "Tracking"
+          },
+          "refunds": {
+            "items": {
+              "$ref": "#/components/schemas/RefundOut"
+            },
+            "type": "array",
+            "title": "Refunds"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnOut"
+            },
+            "type": "array",
+            "title": "Returns"
+          },
+          "return_until": {
             "anyOf": [
               {
                 "type": "string",
-                "enum": [
-                  "waiting",
-                  "sent",
-                  "done",
-                  "failed"
-                ]
+                "format": "date-time"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Refund"
+            "title": "Return Until"
+          },
+          "returnable": {
+            "items": {
+              "$ref": "#/components/schemas/Returnable"
+            },
+            "type": "array",
+            "title": "Returnable"
           }
         },
         "type": "object",
@@ -4565,7 +5239,14 @@
           "total",
           "address",
           "pay_url",
-          "refund"
+          "can_cancel",
+          "steps",
+          "courier",
+          "tracking",
+          "refunds",
+          "returns",
+          "return_until",
+          "returnable"
         ],
         "title": "OrderOut"
       },
@@ -4599,6 +5280,67 @@
           "expired"
         ],
         "title": "OrderStatus"
+      },
+      "OrderSteps": {
+        "properties": {
+          "paid": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid"
+          },
+          "packed": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Packed"
+          },
+          "sent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent"
+          },
+          "delivered": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paid",
+          "packed",
+          "sent",
+          "delivered"
+        ],
+        "title": "OrderSteps",
+        "description": "When each step happened, as far as the order has come."
       },
       "PasswordChange": {
         "properties": {
@@ -4972,6 +5714,46 @@
         ],
         "title": "Proof"
       },
+      "RefundOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "sent",
+              "done",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "amount",
+          "reason",
+          "status",
+          "at"
+        ],
+        "title": "RefundOut"
+      },
       "ResetRequest": {
         "properties": {
           "email": {
@@ -5003,6 +5785,236 @@
           "new"
         ],
         "title": "ResetUse"
+      },
+      "ReturnAnswer": {
+        "properties": {
+          "agree": {
+            "type": "boolean",
+            "title": "Agree"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agree",
+          "answer"
+        ],
+        "title": "ReturnAnswer"
+      },
+      "ReturnCard": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReturnReason"
+          },
+          "pieces": {
+            "type": "integer",
+            "title": "Pieces"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "reason",
+          "pieces",
+          "at"
+        ],
+        "title": "ReturnCard"
+      },
+      "ReturnIn": {
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/ReturnReason"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Note",
+            "default": ""
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineIn"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason",
+          "lines"
+        ],
+        "title": "ReturnIn"
+      },
+      "ReturnLineIn": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "quantity"
+        ],
+        "title": "ReturnLineIn"
+      },
+      "ReturnLineOut": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "good": {
+            "type": "integer",
+            "title": "Good"
+          },
+          "damaged": {
+            "type": "integer",
+            "title": "Damaged"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "quantity",
+          "good",
+          "damaged"
+        ],
+        "title": "ReturnLineOut"
+      },
+      "ReturnOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ReturnStatus"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ReturnReason"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "reason",
+          "note",
+          "answer",
+          "lines",
+          "at"
+        ],
+        "title": "ReturnOut"
+      },
+      "ReturnPage": {
+        "properties": {
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnCard"
+            },
+            "type": "array",
+            "title": "Returns"
+          },
+          "more": {
+            "type": "boolean",
+            "title": "More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "returns",
+          "more"
+        ],
+        "title": "ReturnPage"
+      },
+      "ReturnReason": {
+        "type": "string",
+        "enum": [
+          "damaged",
+          "wrong_item",
+          "changed_mind"
+        ],
+        "title": "ReturnReason"
+      },
+      "ReturnStatus": {
+        "type": "string",
+        "enum": [
+          "asked",
+          "agreed",
+          "refused",
+          "withdrawn",
+          "received"
+        ],
+        "title": "ReturnStatus"
+      },
+      "Returnable": {
+        "properties": {
+          "line": {
+            "type": "integer",
+            "title": "Line"
+          },
+          "most": {
+            "type": "integer",
+            "title": "Most"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "most"
+        ],
+        "title": "Returnable"
       },
       "Role": {
         "type": "string",
@@ -5097,6 +6109,39 @@
             ],
             "title": "On The Way"
           },
+          "returns_asked": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returns Asked"
+          },
+          "returns_coming": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returns Coming"
+          },
+          "refunds_stuck": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refunds Stuck"
+          },
           "sold_out": {
             "type": "integer",
             "title": "Sold Out"
@@ -5115,6 +6160,9 @@
           "to_pack",
           "to_send",
           "on_the_way",
+          "returns_asked",
+          "returns_coming",
+          "refunds_stuck",
           "sold_out",
           "low",
           "hidden"
@@ -5123,6 +6171,10 @@
       },
       "StaffLine": {
         "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
           "product": {
             "type": "string",
             "title": "Product"
@@ -5162,6 +6214,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "product",
           "name",
           "size",
@@ -5269,6 +6322,39 @@
                 "type": "null"
               }
             ]
+          },
+          "can_cancel": {
+            "type": "boolean",
+            "title": "Can Cancel"
+          },
+          "steps": {
+            "$ref": "#/components/schemas/OrderSteps"
+          },
+          "courier": {
+            "type": "string",
+            "title": "Courier"
+          },
+          "tracking": {
+            "type": "string",
+            "title": "Tracking"
+          },
+          "refunds": {
+            "items": {
+              "$ref": "#/components/schemas/RefundOut"
+            },
+            "type": "array",
+            "title": "Refunds"
+          },
+          "left": {
+            "type": "integer",
+            "title": "Left"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnOut"
+            },
+            "type": "array",
+            "title": "Returns"
           }
         },
         "type": "object",
@@ -5282,7 +6368,14 @@
           "address",
           "no_address",
           "forward",
-          "back"
+          "back",
+          "can_cancel",
+          "steps",
+          "courier",
+          "tracking",
+          "refunds",
+          "left",
+          "returns"
         ],
         "title": "StaffOrder"
       },
@@ -5670,6 +6763,29 @@
           "held"
         ],
         "title": "StockRow"
+      },
+      "StuckRefund": {
+        "properties": {
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "amount",
+          "failed"
+        ],
+        "title": "StuckRefund"
       },
       "VariantOut": {
         "properties": {

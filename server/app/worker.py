@@ -1,10 +1,11 @@
-"""A thread that finishes what lost messages left undone.
+"""A thread that sends refunds and emails, and asks about payments.
 
-It sleeps until there is an unpaid order or an unsent refund, so an idle
-shop leaves the database asleep.
+It sleeps until there is an unpaid order or something to send, so an
+idle shop leaves the database asleep.
 """
 
 import logging
+from collections.abc import Iterator
 from threading import Event, Thread
 
 from sqlalchemy.exc import SQLAlchemyError
@@ -17,6 +18,12 @@ EVERY = 60
 
 log = logging.getLogger("uvicorn.error")
 wake = Event()
+
+
+def wake_after() -> Iterator[None]:
+    """Wake the worker once a request has saved its change."""
+    yield
+    wake.set()
 
 
 def work() -> None:

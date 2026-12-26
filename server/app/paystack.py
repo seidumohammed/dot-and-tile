@@ -65,8 +65,8 @@ def look_up(reference: str) -> dict | None:
         raise
 
 
-def refund(reference: str, amount: int) -> None:
-    """Give a payment back.
+def refund(payment: str, amount: int, reference: str) -> None:
+    """Give back a payment, or a part of it.
 
     The refund has a fixed reference of its own. If an earlier try got
     through and we never heard, Paystack answers 409 and pays once.
@@ -75,16 +75,16 @@ def refund(reference: str, amount: int) -> None:
         ask(
             "/refund",
             {
-                "transaction": reference,
+                "transaction": payment,
                 "amount": amount,
                 "currency": CURRENCY,
-                "reference": f"{reference}-refund",
+                "reference": reference,
             },
         )
     except urllib.error.HTTPError as error:
         if error.code == 409:
             return
-        found = look_up(reference)
+        found = look_up(payment)
         if not found or found.get("status") != "reversed":
             raise
 

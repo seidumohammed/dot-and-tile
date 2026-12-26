@@ -14,17 +14,20 @@ export const STATE: Record<State, string> = {
   expired: "Not paid in time",
 };
 
+type About = Pick<Order, "status"> & { refunds: Pick<Order["refunds"][number], "status">[] };
+
 /** The heading and the first sentence of an order's page. */
-export function describeOrder({ status, refund }: Pick<Order, "status" | "refund">) {
-  if (refund) {
+export function describeOrder({ status, refunds }: About) {
+  const isOff = status === "cancelled" || status === "expired";
+  if (isOff && refunds.length > 0) {
+    const all = (wanted: string) => refunds.every((refund) => refund.status === wanted);
     return {
-      heading: refund === "done" ? "We refunded this order" : "We are refunding this order",
-      words: {
-        waiting: "Your payment arrived, but this order could not go ahead. You will get all of it back.",
-        sent: "Your payment arrived, but this order could not go ahead. All of it is on its way back to you.",
-        done: "Your payment arrived, but this order could not go ahead. You got all of it back.",
-        failed: "Your payment arrived, but this order could not go ahead. The refund did not go through the first time, and we are looking into it.",
-      }[refund],
+      heading: status === "cancelled" ? "This order was cancelled" : "This order could not go ahead",
+      words: all("done")
+        ? "You got your money back."
+        : refunds.some((refund) => refund.status === "failed")
+          ? "A refund did not go through the first time, and we are looking into it."
+          : "Your money is on its way back to you.",
     };
   }
   return {
@@ -39,6 +42,37 @@ export function describeOrder({ status, refund }: Pick<Order, "status" | "refund
       words: "You have not paid anything, and the items are back on sale.",
     },
   }[status];
+}
+
+export const REFUND_STATE = {
+  waiting: "Being sent",
+  sent: "On its way to you",
+  done: "Paid back",
+  failed: "Did not go through yet",
+};
+
+export const RETURN_REASON = {
+  damaged: "It arrived damaged",
+  wrong_item: "It is not what I ordered",
+  changed_mind: "I changed my mind",
+};
+
+export const RETURN_STATE = {
+  asked: "We are looking at your request.",
+  agreed: "You can return these. We will call your number to collect them.",
+  refused: "We cannot take these back.",
+  withdrawn: "You withdrew this request.",
+  received: "These are back with us.",
+};
+
+/** The steps of a paid order, and when each happened. */
+export function progress(steps: Order["steps"]) {
+  return [
+    { name: "Paid", at: steps.paid },
+    { name: "Packed", at: steps.packed },
+    { name: "Sent", at: steps.sent },
+    { name: "Delivered", at: steps.delivered },
+  ];
 }
 
 /** Dates in Ghana, whatever the clock of the server or the browser says. */

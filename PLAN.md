@@ -1,6 +1,6 @@
 # Dot & Tile: full online shop
 
-Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 to 4 are built. The shop went live on 25 December 2026 with stages 1 and 2.
+Status: approved on 24 December 2026, with the name Dot & Tile. Stages 1 to 6 are built. The shop went live on 25 December 2026 with stages 1 and 2.
 
 Dot & Tile is a shop for everyday things printed with its own patterns: cushions, tote bags, mugs, T-shirts, notebooks and posters. Shoppers can choose a product first, or choose a pattern first and see it on everything. Staff run the whole shop from a private area.
 
@@ -88,6 +88,17 @@ The shop goes live after stage 2, so there is something to show early.
 - Delivery costs GH₵ 20 in Greater Accra, or GH₵ 45 for the next working day, and GH₵ 35 elsewhere. These are sample prices.
 - When an account is deleted, its orders stay without the name, phone number or address. Unpaid ones are cancelled.
 - Staff see only what their role needs. Every staff change is logged.
+
+## After the sale
+
+Decided while building stage 6.
+
+- A shopper can cancel until the order is packed. After that only the owner can, and gives a reason.
+- A return can be asked for within 14 days of delivery, one open request per order. These are sample terms.
+- The refund for a return is the price of the items that arrived. The delivery fee is not given back.
+- Items that arrive damaged are recorded in the stock history and not sold again.
+- Only the owner gives part refunds or cancels a packed order. Packers answer returns and receive them.
+- News that a parcel was sent or delivered waits five minutes, so a wrong click can be undone before anyone is told.
 
 ## Real accounts, test payments
 

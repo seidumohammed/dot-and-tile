@@ -4,7 +4,7 @@ import { Finder } from "../../components/Finder";
 import { Pages } from "../../components/Pages";
 import { clock, day } from "../../orders";
 import { privatePage } from "../../private";
-import { SHELVES, STAFF_STATE } from "../../staff";
+import { ANY_STATE, SHELVES, STAFF_STATE } from "../../staff";
 import { pageOf, staffLoad } from "../../staff.server";
 import type { Route } from "./+types/orders";
 
@@ -58,7 +58,7 @@ export default function StaffOrders({ loaderData }: Route.ComponentProps) {
           <li key={order.number}>
             <Link to={order.number}>{order.number}</Link>
             <span>
-              {find ? STAFF_STATE[order.status as keyof typeof STAFF_STATE] : order.region}
+              {find ? ANY_STATE[order.status] : order.region}
             </span>
             <span>
               {day(order.placed_at)}, {clock(order.placed_at)}
@@ -68,6 +68,9 @@ export default function StaffOrders({ loaderData }: Route.ComponentProps) {
         ))}
       </ul>
       <Pages more={more} />
+      <p className="after">
+        <Link to="/staff/returns">Returns</Link>
+      </p>
     </div>
   );
 }

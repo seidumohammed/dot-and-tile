@@ -6,7 +6,7 @@ Shoppers can open real accounts and go through a full checkout. The products are
 
 **Live shop:** [dot-and-tile.onrender.com](https://dot-and-tile.onrender.com). It sleeps when nobody visits, so the first page can take about a minute.
 
-**Status:** stages 1 to 5 of 8 are built. Order emails, returns and refunds come next. The checkout opens once a Paystack test key is set, as the [go-live guide](docs/go-live.md) explains. See [PLAN.md](PLAN.md).
+**Status:** stages 1 to 6 of 8 are built. Discount codes, reviews and sales reports come next. The checkout opens once a Paystack test key is set, as the [go-live guide](docs/go-live.md) explains. See [PLAN.md](PLAN.md).
 
 ## What works now
 
@@ -16,7 +16,9 @@ Shoppers can open real accounts and go through a full checkout. The products are
 - A basket that needs no account, and joins the account's basket at sign-in
 - Accounts with saved addresses, a wish list, email confirmation, password reset and account deletion
 - A checkout with delivery choices, a 15-minute hold on the items, and payment through Paystack
-- Order pages, automatic refunds when a late payment cannot be used, and a check that all money adds up
+- Order pages that follow the parcel, with emails as the order moves
+- Cancelling before packing, returns within 14 days, and full or part refunds
+- Automatic refunds when a late payment cannot be used, and a check that all money adds up
 - A staff area for packing orders, counting stock, editing products and uploading pictures, with three roles and a log of every change
 - A privacy page that says what is kept, why and for how long
 - 46 products in 199 versions, each with its own price and stock count
@@ -93,7 +95,7 @@ You need Python 3.12, Node 22.12 or later, and PostgreSQL 15 or later.
 | `pytest` | `server` | The API, stock rules, accounts, baskets, orders, payments, the staff area, and that migrations match the tables |
 | `ruff check .` | `server` | Python style, PEP 8 |
 | `python -m app.check_stock` | `server` | Every stock count equals the sum of its history |
-| `python -m app.check_money` | `server` | Every order's items, delivery, payment and refund add up |
+| `python -m app.check_money` | `server` | Every order's items, delivery, payment, refunds and returned stock add up |
 | `python ../scripts/rush.py` | `server` | 200 shoppers want 10 mugs at the same moment. It wipes the `_test` database it uses |
 | `npm run check` | `web` | Types |
 | `npm test` | `web` | Prices, choices, filters, stock messages, order words and safe redirects |
@@ -115,6 +117,8 @@ After changing what the API returns, run `python -m app.export_schema` in `serve
 - A reset link works once, for an hour, and signs out every other browser. The page never says whether an email has an account.
 - Two people cannot buy the same last item. The stock row is locked while an order is made.
 - An order counts as paid only after Paystack itself says so, with the right amount. Messages without a valid signature are refused.
+- Refunds are written down with the decision and sent afterwards, each with its own reference. Refunds on one order can never add up to more than was paid.
+- An email is saved with the change it reports, so a crash cannot lose it, and nobody is told of a change that did not happen.
 - The shop accepts only test keys from Paystack. A live key leaves the checkout closed.
 - Deleting an account deletes everything it owns. Its orders stay for the accounts, without the name, phone number or address. A test checks every table.
 - The command that loads sample products refuses to touch a live database with customers in it.

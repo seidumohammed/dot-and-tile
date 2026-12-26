@@ -198,16 +198,23 @@ class Handler(BaseHTTPRequestHandler):
             if not payment or payment["status"] != "success":
                 self.reply(400, "Transaction cannot be refunded")
                 return
-            if asked["amount"] > payment["amount"]:
+            back = asked["amount"] + sum(
+                refund["amount"]
+                for refund in self.server.refunds.values()
+                if refund["transaction"] == asked["transaction"]
+            )
+            if back > payment["amount"]:
                 self.reply(400, "Refund amount is too large")
                 return
-            payment["status"] = "reversed"
+            if back == payment["amount"]:
+                payment["status"] = "reversed"
             self.server.refunds[asked["reference"]] = asked
         self.reply(200, "Refund has been queued", {"status": "pending"})
         self.server.tell(
             "refund.processed",
             {
                 "transaction_reference": asked["transaction"],
+                "refund_reference": asked["reference"],
                 "amount": asked["amount"],
                 "status": "processed",
             },

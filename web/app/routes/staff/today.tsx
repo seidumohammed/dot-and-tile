@@ -29,6 +29,26 @@ export default function Today({ loaderData: home, matches }: Route.ComponentProp
           many="orders on their way"
         />
         <Job
+          count={home.returns_asked}
+          to="returns"
+          one="return to answer"
+          many="returns to answer"
+        />
+        <Job
+          count={home.returns_coming}
+          to="returns?status=agreed"
+          one="return on its way back"
+          many="returns on their way back"
+        />
+        {!!home.refunds_stuck && (
+          <Job
+            count={home.refunds_stuck}
+            to="refunds"
+            one="refund that needs you"
+            many="refunds that need you"
+          />
+        )}
+        <Job
           count={home.sold_out}
           to="stock?only=sold_out"
           one="item sold out"

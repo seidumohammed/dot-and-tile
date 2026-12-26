@@ -6,7 +6,15 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 
-from app import orders, payments, paystack, schemas, worker
+from app import (
+    order_view,
+    orders,
+    payments,
+    paystack,
+    returns,
+    schemas,
+    worker,
+)
 from app.db import wait_to_pay
 from app.private import Database, Member
 
@@ -14,6 +22,8 @@ router = APIRouter(prefix="/api")
 
 # Listed on the route, so it comes before the database connection.
 ASKS_PAYSTACK = [Depends(wait_to_pay)]
+# The worker sends the emails and refunds that these leave behind.
+WAKES = [Depends(worker.wake_after)]
 
 
 @router.get("/checkout")
@@ -37,7 +47,7 @@ def place_order(
 
 @router.get("/orders")
 def read_orders(session: Database, account: Member) -> list[schemas.OrderCard]:
-    return orders.history(session, account)
+    return order_view.history(session, account)
 
 
 @router.get("/orders/{number}", dependencies=ASKS_PAYSTACK)
@@ -50,13 +60,28 @@ def read_order(
     """
     orders.own(session, account, number)
     with suppress(OSError):
-        payments.settle(session, number)
-    return orders.read(session, account, number)
+        if payments.settle(session, number):
+            worker.wake.set()
+    return order_view.read(session, account, number)
 
 
-@router.post("/orders/{number}/cancel", status_code=204)
+@router.post("/orders/{number}/cancel", status_code=204, dependencies=WAKES)
 def cancel_order(number: str, session: Database, account: Member) -> None:
     orders.cancel(session, account, number)
+
+
+@router.post("/orders/{number}/returns", status_code=204)
+def ask_for_return(
+    number: str, form: schemas.ReturnIn, session: Database, account: Member
+) -> None:
+    returns.ask(session, account, number, form)
+
+
+@router.post("/orders/{number}/returns/{return_id}/withdraw", status_code=204)
+def withdraw_return(
+    number: str, return_id: int, session: Database, account: Member
+) -> None:
+    returns.withdraw(session, account, number, return_id)
 
 
 async def read_body(request: Request) -> bytes:
@@ -67,7 +92,7 @@ async def read_body(request: Request) -> bytes:
     "/paystack",
     status_code=204,
     include_in_schema=False,
-    dependencies=ASKS_PAYSTACK,
+    dependencies=[*ASKS_PAYSTACK, *WAKES],
 )
 def hear_from_paystack(
     session: Database,

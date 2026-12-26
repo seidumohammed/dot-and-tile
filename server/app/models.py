@@ -520,9 +520,24 @@ class Order(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+    # When each step happened. Undoing a step empties it again.
+    packed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    delivered_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    cancelled_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    # Who carries the parcel, and what they call it.
+    courier: Mapped[str] = mapped_column(default="", server_default="")
+    tracking: Mapped[str] = mapped_column(default="", server_default="")
 
     lines: Mapped[list["OrderLine"]] = relationship(order_by="OrderLine.id")
     payment: Mapped["Payment"] = relationship(back_populates="order")
+    returns: Mapped[list["Return"]] = relationship(
+        back_populates="order", order_by="Return.id"
+    )
 
 
 class OrderLine(Base):
@@ -573,7 +588,9 @@ class Payment(Base):
     )
 
     order: Mapped[Order] = relationship(back_populates="payment")
-    refund: Mapped["Refund | None"] = relationship(back_populates="payment")
+    refunds: Mapped[list["Refund"]] = relationship(
+        back_populates="payment", order_by="Refund.id"
+    )
 
 
 class RefundStatus(enum.StrEnum):
@@ -584,7 +601,7 @@ class RefundStatus(enum.StrEnum):
 
 
 class Refund(Base):
-    """Money to give back.
+    """Money to give back: all of a payment, or a part of it.
 
     The row is written in the same transaction that decides on it, and
     sent to Paystack afterwards, so a crash cannot lose it.
@@ -597,9 +614,16 @@ class Refund(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     payment_id: Mapped[int] = mapped_column(
-        ForeignKey("payment.id"), unique=True
+        ForeignKey("payment.id"), index=True
+    )
+    # What Paystack knows it by. It stays the same however often we try.
+    reference: Mapped[str] = mapped_column(unique=True)
+    # A return is paid back once.
+    return_id: Mapped[int | None] = mapped_column(
+        ForeignKey("order_return.id"), unique=True
     )
     amount_pesewas: Mapped[int]
+    # The shopper can read this.
     reason: Mapped[str]
     status: Mapped[RefundStatus] = mapped_column(
         Enum(
@@ -617,7 +641,125 @@ class Refund(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    payment: Mapped[Payment] = relationship(back_populates="refund")
+    payment: Mapped[Payment] = relationship(back_populates="refunds")
+
+
+class ReturnStatus(enum.StrEnum):
+    ASKED = "asked"
+    AGREED = "agreed"
+    REFUSED = "refused"
+    WITHDRAWN = "withdrawn"
+    RECEIVED = "received"
+
+
+class ReturnReason(enum.StrEnum):
+    DAMAGED = "damaged"
+    WRONG_ITEM = "wrong_item"
+    CHANGED_MIND = "changed_mind"
+
+
+class Return(Base):
+    """A shopper's wish to send part of an order back."""
+
+    __tablename__ = "order_return"
+    __table_args__ = (
+        # One at a time, so two requests cannot be about the same mug.
+        Index(
+            "uq_order_return_open",
+            "order_id",
+            unique=True,
+            postgresql_where=text("status IN ('asked', 'agreed')"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("shop_order.id"), index=True
+    )
+    status: Mapped[ReturnStatus] = mapped_column(
+        Enum(
+            ReturnStatus,
+            native_enum=False,
+            create_constraint=True,
+            name="status_known",
+            values_callable=lambda states: [s.value for s in states],
+            length=20,
+        )
+    )
+    reason: Mapped[ReturnReason] = mapped_column(
+        Enum(
+            ReturnReason,
+            native_enum=False,
+            create_constraint=True,
+            name="reason_known",
+            values_callable=lambda reasons: [r.value for r in reasons],
+            length=20,
+        )
+    )
+    # The shopper's words and ours. Both go when the account does.
+    note: Mapped[str] = mapped_column(default="")
+    answer: Mapped[str] = mapped_column(default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    order: Mapped[Order] = relationship(back_populates="returns")
+    lines: Mapped[list["ReturnLine"]] = relationship(order_by="ReturnLine.id")
+    refund: Mapped[Refund | None] = relationship()
+
+
+class ReturnLine(Base):
+    __tablename__ = "return_line"
+    __table_args__ = (
+        UniqueConstraint("return_id", "order_line_id"),
+        CheckConstraint("quantity > 0", name="quantity_positive"),
+        CheckConstraint(
+            "good >= 0 AND damaged >= 0 AND good + damaged <= quantity",
+            name="no_more_than_asked",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    return_id: Mapped[int] = mapped_column(ForeignKey("order_return.id"))
+    order_line_id: Mapped[int] = mapped_column(
+        ForeignKey("order_line.id"), index=True
+    )
+    quantity: Mapped[int]
+    # What really arrived: fit to sell again, and not.
+    good: Mapped[int] = mapped_column(default=0)
+    damaged: Mapped[int] = mapped_column(default=0)
+
+    line: Mapped[OrderLine] = relationship()
+
+
+class Letter(Base):
+    """An email about an order, waiting to be sent or sent already.
+
+    It is saved in the same transaction as the news it brings. The
+    worker sends it afterwards, and tries again if that fails.
+    """
+
+    __tablename__ = "letter"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int] = mapped_column(
+        ForeignKey("account.id", ondelete="CASCADE"), index=True
+    )
+    order_id: Mapped[int] = mapped_column(
+        ForeignKey("shop_order.id"), index=True
+    )
+    # The step it is about, so undoing the step can take it back.
+    about: Mapped[str]
+    subject: Mapped[str]
+    words: Mapped[str]
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    due_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    tries: Mapped[int] = mapped_column(default=0)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    account: Mapped["Account"] = relationship()
 
 
 # How many of a variant are held by orders that await payment. It is

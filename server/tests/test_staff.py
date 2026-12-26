@@ -32,6 +32,13 @@ RULES = {
     "GET /api/staff/orders": PACK,
     "GET /api/staff/orders/{number}": PACK,
     "POST /api/staff/orders/{number}/move": PACK,
+    "POST /api/staff/orders/{number}/cancel": OWN,
+    "POST /api/staff/orders/{number}/refunds": OWN,
+    "POST /api/staff/orders/{number}/refunds/{refund_id}/again": OWN,
+    "GET /api/staff/refunds": OWN,
+    "GET /api/staff/returns": PACK,
+    "POST /api/staff/orders/{number}/returns/{return_id}/answer": PACK,
+    "POST /api/staff/orders/{number}/returns/{return_id}/arrived": PACK,
     "GET /api/staff/stock": ALL,
     "GET /api/staff/stock/{sku}": ALL,
     "POST /api/staff/stock/{sku}": PACK,
@@ -133,6 +140,7 @@ def test_each_role_reaches_only_its_own_routes(hire, role):
         method, path = rule.split(" ")
         path = path.removeprefix("/api/staff")
         path = path.replace("{picture_id}", "0").replace("{account_id}", "0")
+        path = path.replace("{refund_id}", "0").replace("{return_id}", "0")
         status = worker.call(method, path, json={}).status_code
         if role is None:
             assert status == 404, rule
@@ -146,6 +154,7 @@ def test_a_guest_is_asked_to_sign_in(client):
     for rule in RULES:
         method, path = rule.split(" ")
         path = path.replace("{picture_id}", "0").replace("{account_id}", "0")
+        path = path.replace("{refund_id}", "0").replace("{return_id}", "0")
         assert client.request(method, path, json={}).status_code == 401, rule
 
 
@@ -368,16 +377,30 @@ def test_unpaid_orders_are_not_shown_to_packers(shopper, hire):  # noqa: F811
     assert go(packer, number, "awaiting_payment", "paid").status_code == 404
 
 
-def test_an_order_without_a_person_stays_here(paid, hire):
+def test_an_order_without_a_person_is_called_off(paid, hire, session):
     person, number = paid
+    stock = on_hand(session)
     assert person.post("/account/delete", password=PASSWORD).is_success
+    assert on_hand(session) == stock + 2
     packer = hire("packer")
     order = packer.get(f"/orders/{number}")
+    assert order["status"] == "cancelled"
     assert order["no_address"] == "account_deleted"
-    assert order["forward"] is None
-    assert (
-        "no address" in problems(go(packer, number, "paid", "packed"))["form"]
-    )
+    assert order["forward"] is None and order["left"] == 0
+    assert go(packer, number, "paid", "packed").status_code == 409
+    assert check_money.check(session) == (1, [])
+
+
+def test_a_parcel_that_left_can_still_arrive(paid, hire, session):
+    person, number = paid
+    packer = hire("packer")
+    assert go(packer, number, "paid", "packed").is_success
+    assert go(packer, number, "packed", "sent").is_success
+    assert person.post("/account/delete", password=PASSWORD).is_success
+    order = packer.get(f"/orders/{number}")
+    assert (order["status"], order["forward"]) == ("sent", "delivered")
+    assert go(packer, number, "sent", "delivered").is_success
+    assert check_money.check(session) == (1, [])
 
 
 def test_an_order_is_found_by_its_number(paid, hire):

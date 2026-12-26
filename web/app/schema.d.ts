@@ -389,6 +389,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orders/{number}/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask For Return */
+        post: operations["ask_for_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orders/{number}/returns/{return_id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Return */
+        post: operations["withdraw_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/staff/me": {
         parameters: {
             query?: never;
@@ -488,6 +522,125 @@ export interface paths {
         put?: never;
         /** Move Order */
         post: operations["move_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel For Shopper */
+        post: operations["cancel_for_shopper"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refund Part */
+        post: operations["refund_part"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}/refunds/{refund_id}/again": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refund Again */
+        post: operations["refund_again"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/refunds": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Stuck Refunds */
+        get: operations["read_stuck_refunds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Returns */
+        get: operations["read_returns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}/returns/{return_id}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer Return */
+        post: operations["answer_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/staff/orders/{number}/returns/{return_id}/arrived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive Return */
+        post: operations["receive_return"];
         delete?: never;
         options?: never;
         head?: never;
@@ -948,6 +1101,20 @@ export interface components {
             /** Is Usual */
             is_usual: boolean;
         };
+        /** Arrived */
+        Arrived: {
+            /** Lines */
+            lines: components["schemas"]["ArrivedLine"][];
+        };
+        /** ArrivedLine */
+        ArrivedLine: {
+            /** Line */
+            line: number;
+            /** Good */
+            good: number;
+            /** Damaged */
+            damaged: number;
+        };
         /** BasketAdd */
         BasketAdd: {
             /** Sku */
@@ -1008,6 +1175,11 @@ export interface components {
         BasketSet: {
             /** Quantity */
             quantity: number;
+        };
+        /** CancelOrder */
+        CancelOrder: {
+            /** Reason */
+            reason: string;
         };
         /**
          * CatalogueOut
@@ -1091,6 +1263,15 @@ export interface components {
             /** Regions */
             regions: string[];
         };
+        /** GiveBack */
+        GiveBack: {
+            /** Amount */
+            amount: number;
+            /** Reason */
+            reason: string;
+            /** Seen */
+            seen: number;
+        };
         /**
          * Key
          * @description The secret for a cookie. It is shown once and never stored.
@@ -1160,6 +1341,16 @@ export interface components {
         Move: {
             seen: components["schemas"]["OrderStatus"];
             to: components["schemas"]["OrderStatus"];
+            /**
+             * Courier
+             * @default
+             */
+            courier: string;
+            /**
+             * Tracking
+             * @default
+             */
+            tracking: string;
         };
         /** MovementOut */
         MovementOut: {
@@ -1256,6 +1447,8 @@ export interface components {
         };
         /** OrderLineOut */
         OrderLineOut: {
+            /** Id */
+            id: number;
             /** Product */
             product: string;
             /** Name */
@@ -1305,8 +1498,21 @@ export interface components {
             address: components["schemas"]["PostalAddress"];
             /** Pay Url */
             pay_url: string | null;
-            /** Refund */
-            refund: ("waiting" | "sent" | "done" | "failed") | null;
+            /** Can Cancel */
+            can_cancel: boolean;
+            steps: components["schemas"]["OrderSteps"];
+            /** Courier */
+            courier: string;
+            /** Tracking */
+            tracking: string;
+            /** Refunds */
+            refunds: components["schemas"]["RefundOut"][];
+            /** Returns */
+            returns: components["schemas"]["ReturnOut"][];
+            /** Return Until */
+            return_until: string | null;
+            /** Returnable */
+            returnable: components["schemas"]["Returnable"][];
         };
         /** OrderStarted */
         OrderStarted: {
@@ -1320,6 +1526,20 @@ export interface components {
          * @enum {string}
          */
         OrderStatus: "awaiting_payment" | "paid" | "packed" | "sent" | "delivered" | "cancelled" | "expired";
+        /**
+         * OrderSteps
+         * @description When each step happened, as far as the order has come.
+         */
+        OrderSteps: {
+            /** Paid */
+            paid: string | null;
+            /** Packed */
+            packed: string | null;
+            /** Sent */
+            sent: string | null;
+            /** Delivered */
+            delivered: string | null;
+        };
         /** PasswordChange */
         PasswordChange: {
             /** Current */
@@ -1454,6 +1674,25 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** RefundOut */
+        RefundOut: {
+            /** Id */
+            id: number;
+            /** Amount */
+            amount: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "waiting" | "sent" | "done" | "failed";
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
         /** ResetRequest */
         ResetRequest: {
             /** Email */
@@ -1465,6 +1704,99 @@ export interface components {
             key: string;
             /** New */
             new: string;
+        };
+        /** ReturnAnswer */
+        ReturnAnswer: {
+            /** Agree */
+            agree: boolean;
+            /** Answer */
+            answer: string;
+        };
+        /** ReturnCard */
+        ReturnCard: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            reason: components["schemas"]["ReturnReason"];
+            /** Pieces */
+            pieces: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** ReturnIn */
+        ReturnIn: {
+            reason: components["schemas"]["ReturnReason"];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Lines */
+            lines: components["schemas"]["ReturnLineIn"][];
+        };
+        /** ReturnLineIn */
+        ReturnLineIn: {
+            /** Line */
+            line: number;
+            /** Quantity */
+            quantity: number;
+        };
+        /** ReturnLineOut */
+        ReturnLineOut: {
+            /** Line */
+            line: number;
+            /** Quantity */
+            quantity: number;
+            /** Good */
+            good: number;
+            /** Damaged */
+            damaged: number;
+        };
+        /** ReturnOut */
+        ReturnOut: {
+            /** Id */
+            id: number;
+            status: components["schemas"]["ReturnStatus"];
+            reason: components["schemas"]["ReturnReason"];
+            /** Note */
+            note: string;
+            /** Answer */
+            answer: string;
+            /** Lines */
+            lines: components["schemas"]["ReturnLineOut"][];
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+        };
+        /** ReturnPage */
+        ReturnPage: {
+            /** Returns */
+            returns: components["schemas"]["ReturnCard"][];
+            /** More */
+            more: boolean;
+        };
+        /**
+         * ReturnReason
+         * @enum {string}
+         */
+        ReturnReason: "damaged" | "wrong_item" | "changed_mind";
+        /**
+         * ReturnStatus
+         * @enum {string}
+         */
+        ReturnStatus: "asked" | "agreed" | "refused" | "withdrawn" | "received";
+        /** Returnable */
+        Returnable: {
+            /** Line */
+            line: number;
+            /** Most */
+            most: number;
         };
         /**
          * Role
@@ -1497,6 +1829,12 @@ export interface components {
             to_send: number | null;
             /** On The Way */
             on_the_way: number | null;
+            /** Returns Asked */
+            returns_asked: number | null;
+            /** Returns Coming */
+            returns_coming: number | null;
+            /** Refunds Stuck */
+            refunds_stuck: number | null;
             /** Sold Out */
             sold_out: number;
             /** Low */
@@ -1506,6 +1844,8 @@ export interface components {
         };
         /** StaffLine */
         StaffLine: {
+            /** Id */
+            id: number;
             /** Product */
             product: string;
             /** Name */
@@ -1554,6 +1894,19 @@ export interface components {
             no_address: ("account_deleted" | "not_needed") | null;
             forward: components["schemas"]["OrderStatus"] | null;
             back: components["schemas"]["OrderStatus"] | null;
+            /** Can Cancel */
+            can_cancel: boolean;
+            steps: components["schemas"]["OrderSteps"];
+            /** Courier */
+            courier: string;
+            /** Tracking */
+            tracking: string;
+            /** Refunds */
+            refunds: components["schemas"]["RefundOut"][];
+            /** Left */
+            left: number;
+            /** Returns */
+            returns: components["schemas"]["ReturnOut"][];
         };
         /** StaffOrderCard */
         StaffOrderCard: {
@@ -1702,6 +2055,15 @@ export interface components {
             on_hand: number;
             /** Held */
             held: number;
+        };
+        /** StuckRefund */
+        StuckRefund: {
+            /** Number */
+            number: string;
+            /** Amount */
+            amount: number;
+            /** Failed */
+            failed: boolean;
         };
         /** VariantOut */
         VariantOut: {
@@ -2653,6 +3015,73 @@ export interface operations {
             };
         };
     };
+    ask_for_return: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    withdraw_return: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+                return_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
     read_staff_me: {
         parameters: {
             query?: never;
@@ -2830,6 +3259,245 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Move"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    cancel_for_shopper: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelOrder"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    refund_part: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GiveBack"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    refund_again: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+                refund_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_stuck_refunds: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StuckRefund"][];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    read_returns: {
+        parameters: {
+            query?: {
+                status?: "asked" | "agreed" | "received" | "refused";
+                page?: number;
+            };
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReturnPage"];
+                };
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    answer_return: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+                return_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Client Error */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problems"];
+                };
+            };
+        };
+    };
+    receive_return: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Session"?: string | null;
+            };
+            path: {
+                number: string;
+                return_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Arrived"];
             };
         };
         responses: {

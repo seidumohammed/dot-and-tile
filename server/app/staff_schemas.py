@@ -6,8 +6,16 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, Field
 
-from app.models import OrderStatus, Role
-from app.schemas import ColourOut, Email, OrderLineOut, PostalAddress
+from app.models import OrderStatus, ReturnReason, Role
+from app.schemas import (
+    ColourOut,
+    Email,
+    OrderLineOut,
+    OrderSteps,
+    PostalAddress,
+    RefundOut,
+    ReturnOut,
+)
 
 
 def tidy(text: str) -> str:
@@ -65,6 +73,9 @@ class StaffHome(BaseModel):
     to_pack: int | None
     to_send: int | None
     on_the_way: int | None
+    returns_asked: int | None
+    returns_coming: int | None
+    refunds_stuck: int | None
     sold_out: int
     low: int
     hidden: int
@@ -135,12 +146,69 @@ class StaffOrder(BaseModel):
     no_address: Literal["account_deleted", "not_needed"] | None
     forward: OrderStatus | None
     back: OrderStatus | None
+    can_cancel: bool
+    steps: OrderSteps
+    courier: str
+    tracking: str
+    refunds: list[RefundOut]
+    # How much of the payment has not been given back.
+    left: int
+    returns: list[ReturnOut]
 
 
 class Move(BaseModel):
     # What the page said when the button was pressed.
     seen: OrderStatus
     to: OrderStatus
+    # Only for a parcel that is being sent.
+    courier: Annotated[str, words(0, 60)] = ""
+    tracking: Annotated[str, words(0, 60)] = ""
+
+
+class CancelOrder(BaseModel):
+    reason: Annotated[str, words(5, 200)]
+
+
+class GiveBack(BaseModel):
+    amount: int = Field(gt=0, le=100_000_000)
+    reason: Annotated[str, words(5, 200)]
+    # What was left to refund on the page.
+    seen: int
+
+
+class StuckRefund(BaseModel):
+    number: str
+    amount: int
+    # False when Paystack has not answered us yet.
+    failed: bool
+
+
+class ReturnAnswer(BaseModel):
+    agree: bool
+    answer: Annotated[str, words(10, 500)]
+
+
+class ArrivedLine(BaseModel):
+    line: int
+    good: int = Field(ge=0, le=100)
+    damaged: int = Field(ge=0, le=100)
+
+
+class Arrived(BaseModel):
+    lines: list[ArrivedLine] = Field(max_length=100)
+
+
+class ReturnCard(BaseModel):
+    id: int
+    number: str
+    reason: ReturnReason
+    pieces: int
+    at: datetime
+
+
+class ReturnPage(BaseModel):
+    returns: list[ReturnCard]
+    more: bool
 
 
 class StockRow(BaseModel):

@@ -22,6 +22,8 @@ Render's free plan [blocks the usual email ports](https://render.com/docs/free),
 5. In Render, open the shop's **Environment** page and add `BREVO_API_KEY`, `MAIL_FROM` (the sender) and `CONTACT_EMAIL`.
 6. Once the new version is live, create an account with your own email and use "Forgotten your password?" to check the whole path.
 
+The same settings send the order emails: paid, sent, delivered, cancelled, refunds and returns. Without them the emails wait, and any older than three days are dropped.
+
 **Use your own domain before real customers arrive.** Brevo [replaces a free address](https://help.brevo.com/hc/en-us/articles/14925263522578-Comply-with-Gmail-Yahoo-and-Microsoft-s-requirements-for-email-senders), such as Gmail, with one of its own. That is enough for a test, but shoppers would see an address they do not know. With a domain, [add Brevo's records to it](https://help.brevo.com/hc/en-us/articles/12163873383186-Authenticate-your-domain-with-Brevo-Brevo-code-DKIM-DMARC) and change `MAIL_FROM`.
 
 **If emails stop after some weeks,** Brevo may be blocking Render. It [learns which servers use the key](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-and-SMTP-security), and can block new ones after 30 days without a new address. Add the outbound addresses that Render lists for the shop to Brevo's **Authorized IPs**. The shop's log says "An email was not sent" when this happens.
@@ -35,8 +37,10 @@ The checkout stays closed until there is a Paystack test key. Orders also need a
 3. Copy the **test secret key**, which starts with `sk_test_`. In Render, open the shop's **Environment** page and add it as `PAYSTACK_SECRET_KEY`. Never put it in a file or a message.
 4. Once the new version is live, buy something with Paystack's [test card](https://paystack.com/docs/v2/gh/payments/channels/cards) 4084 0840 8408 4081, CVV 408 and any future date. The order should say it is paid.
 5. In Paystack, look at the webhook's deliveries and check that the shop answered 200.
+6. Check refunds. In the staff area, give two part refunds on that order, one after the other. Paystack's dashboard should show exactly two, with the right amounts, and the order page should show both as paid back once Paystack has processed them.
+7. Cancel a second test order before packing it, and check that the full amount is refunded once.
 
-The shop was built and tested with a stand-in for Paystack, so step 4 is the first test against the real one. The shop refuses live keys on purpose. Real money needs the steps at the end of [PLAN.md](../PLAN.md) first.
+The shop was built and tested with a stand-in for Paystack, so steps 4 to 7 are the first test against the real one. Steps 6 and 7 matter most: they rest on what Paystack's documents say, which the stand-in only imitates. The shop refuses live keys on purpose. Real money needs the steps at the end of [PLAN.md](../PLAN.md) first.
 
 If Paystack's messages cannot reach the shop, orders still complete, because the shop also asks Paystack itself.
 

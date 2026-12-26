@@ -271,6 +271,63 @@ def work(
     check("Your order is packed" in page, "the shopper sees it is packed")
     _, page, _ = boss.visit("/staff/activity")
     check(number in page and "Marked as packed" in page, "it is all logged")
+    after_the_sale(boss, shopper, log, order)
+
+
+def after_the_sale(
+    boss: Browser, shopper: Browser, log: str, order: str
+) -> None:
+    """Send the parcel, then take one item back and pay for it."""
+    parcel = "/staff" + order
+    sending = {"seen": "packed", "to": "sent", "tracking": "KR-1234"}
+    boss.visit(parcel, sending)
+    _, page, _ = shopper.visit(order)
+    check("KR-1234" in plain(page), "the shopper can follow the parcel")
+    check("Cancel this order" not in page, "a sent order stays ordered")
+    boss.visit(parcel, {"seen": "sent", "to": "delivered"})
+    _, page, _ = shopper.visit(order)
+    line = re.search(r'name="(line-\d+)"', page)[1]
+    asking = {"intent": "return", line: "1", "reason": "damaged"}
+    status, page, _ = shopper.visit(order, {**asking, "note": ""})
+    check(
+        status == 409 and "Tell us what is wrong" in page,
+        "a damaged item needs a few words",
+    )
+    shopper.visit(order, {**asking, "note": "A crack down one side."})
+    _, page, _ = shopper.visit(order)
+    check("looking at your request" in page, "a return can be asked for")
+
+    _, page, _ = boss.visit(parcel)
+    request = re.search(r'name="id" value="(\d+)"', page)[1]
+    answer = {"intent": "answer", "id": request, "agree": "yes"}
+    boss.visit(parcel, {**answer, "answer": "Sorry. We will collect it."})
+    _, page, _ = shopper.visit(order)
+    check("We will collect it" in page, "the shopper reads our answer")
+    item = line.removeprefix("line-")
+    boss.visit(
+        parcel,
+        {
+            "intent": "arrived",
+            "id": request,
+            "line": item,
+            f"good-{item}": "0",
+            f"damaged-{item}": "1",
+        },
+    )
+    _, page, _ = shopper.visit(order)
+    check("back with us" in page, "the returned item arrives")
+    check("Items you sent back" in page, "and it is refunded")
+
+    for _ in range(20):
+        answer = subprocess.run(  # noqa: S603
+            shlex.split(log), capture_output=True, text=True, check=True
+        )
+        said = answer.stdout + answer.stderr
+        if "We have your order" in said and "has arrived" in said:
+            break
+        time.sleep(0.5)
+    check("We have your order" in said, "the order was confirmed by email")
+    check("has arrived" in said, "and so was the return")
 
 
 def plain(page: str) -> str:

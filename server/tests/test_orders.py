@@ -22,6 +22,7 @@ from app import (
     orders,
     payments,
     paystack,
+    refunds,
     saved,
     schemas,
 )
@@ -118,6 +119,20 @@ def end_hold(session) -> None:
 
 def problem(answer) -> str:
     return next(iter(answer.json()["problems"].values()))
+
+
+def state(order: dict) -> str:
+    """Return how an order's only refund is going."""
+    (refund,) = order["refunds"]
+    return refund["status"]
+
+
+def given_back(bank, number: str) -> list[int]:
+    return [
+        refund["amount"]
+        for refund in bank.refunds.values()
+        if refund["transaction"] == number
+    ]
 
 
 def adds_up(session) -> bool:
@@ -261,7 +276,7 @@ def test_paying_for_a_cancelled_order_is_refunded(shopper, session, bank):
     ama.post(f"/orders/{number}/cancel")
     bank.pay(number)
     order = ama.see(number)
-    assert (order["status"], order["refund"]) == ("cancelled", "sent")
+    assert (order["status"], state(order)) == ("cancelled", "sent")
     assert len(bank.refunds) == 1
     assert on_hand(session) == 5
     assert adds_up(session)
@@ -274,7 +289,7 @@ def test_a_second_checkout_replaces_the_first(shopper, session, bank):
     bank.pay(first)
     bank.pay(second)
     assert ama.see(second)["status"] == "paid"
-    assert ama.see(first)["refund"] == "sent"
+    assert state(ama.see(first)) == "sent"
     assert on_hand(session) == 0
     assert adds_up(session)
 
@@ -308,10 +323,10 @@ def test_a_late_payment_for_sold_items_is_refunded(shopper, session, bank):
     bank.pay(late)
     # Kofi holds the last mug but has not come back yet.
     order = ama.see(late)
-    assert (order["status"], order["refund"]) == ("expired", "sent")
+    assert (order["status"], state(order)) == ("expired", "sent")
     assert on_hand(session) == 1
     tell(ama.client, "refund.processed", transaction_reference=late)
-    assert ama.see(late)["refund"] == "done"
+    assert state(ama.see(late)) == "done"
     assert adds_up(session)
 
 
@@ -320,8 +335,8 @@ def test_a_wrong_amount_is_refunded(shopper, session, bank):
     number = ama.start()
     bank.pay(number, amount=100)
     order = ama.see(number)
-    assert (order["status"], order["refund"]) == ("expired", "sent")
-    assert bank.refunds[f"{number}-refund"]["amount"] == 100
+    assert (order["status"], state(order)) == ("expired", "sent")
+    assert given_back(bank, number) == [100]
     assert adds_up(session)
 
 
@@ -409,9 +424,9 @@ def test_a_refund_survives_an_outage(shopper, session, bank, monkeypatch):
 
     with monkeypatch.context() as broken:
         broken.setattr(paystack, "refund", fail)
-        assert ama.see(number)["refund"] == "waiting"
+        assert state(ama.see(number)) == "waiting"
     # Not due again yet.
-    payments.send_refunds(session)
+    refunds.send_due(session)
     assert not bank.refunds
     session.execute(
         update(models.Refund).values(
@@ -419,9 +434,10 @@ def test_a_refund_survives_an_outage(shopper, session, bank, monkeypatch):
         )
     )
     payments.catch_up(session)
-    assert ama.see(number)["refund"] == "sent"
+    assert state(ama.see(number)) == "sent"
     # A second try that Paystack has already seen pays nothing more.
-    paystack.refund(number, bank.payments[number]["amount"])
+    reference = next(iter(bank.refunds))
+    paystack.refund(number, bank.payments[number]["amount"], reference)
     assert len(bank.refunds) == 1
 
 
@@ -460,7 +476,7 @@ def test_a_deleted_account_leaves_a_nameless_sale(shopper, session, bank):
         assert order.account_id is None
     bank.pay(unpaid)
     payments.settle(session, unpaid)
-    assert f"{unpaid}-refund" in bank.refunds
+    assert given_back(bank, unpaid)
     assert adds_up(session)
 
 
@@ -553,7 +569,10 @@ def crowd(engine, bank):
             text("ALTER TABLE stock_movement ENABLE TRIGGER USER")
         )
         for table in (
+            models.Letter,
             models.Refund,
+            models.ReturnLine,
+            models.Return,
             models.Payment,
             models.OrderLine,
             models.Order,

@@ -12,8 +12,17 @@ from datetime import timedelta
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app import baskets, delivery, models, paystack, saved, schemas
-from app.models import OrderStatus
+from app import (
+    baskets,
+    delivery,
+    letters,
+    models,
+    paystack,
+    refunds,
+    saved,
+    schemas,
+)
+from app.models import OrderStatus, ReturnStatus
 from app.problems import ShopperError
 
 HOLD = timedelta(minutes=15)
@@ -118,7 +127,7 @@ def place(
             models.Order.account_id == account.id,
             models.Order.status == OrderStatus.AWAITING_PAYMENT,
         )
-        .values(status=OrderStatus.CANCELLED)
+        .values(status=OrderStatus.CANCELLED, cancelled_at=func.now())
     )
     wanted = {
         line.variant_id: line.quantity
@@ -244,22 +253,55 @@ def own(
 
 
 def cancel(session: Session, account: models.Account, number: str) -> None:
-    """Cancel an unpaid order. Its items go back on sale at once.
+    """Cancel an order that nobody has packed yet.
 
-    If a payment is already on its way, it will be refunded.
+    Its items go back on sale at once. A paid one is refunded in full,
+    and so is a payment that arrives after an unpaid one is cancelled.
     """
-    own(session, account, number)
-    cancelled = session.execute(
-        update(models.Order)
-        .where(
-            models.Order.number == number,
-            models.Order.status == OrderStatus.AWAITING_PAYMENT,
-        )
-        .values(status=OrderStatus.CANCELLED)
-    )
-    session.commit()
-    if not cancelled.rowcount:
+    order = lock(session, own(session, account, number).id)
+    if order.status == OrderStatus.AWAITING_PAYMENT:
+        order.status = OrderStatus.CANCELLED
+        order.cancelled_at = func.now()
+    elif order.status == OrderStatus.PAID:
+        amount = call_off(session, order, "You cancelled the order")
+        letters.cancelled(session, order, amount, "")
+    else:
+        session.rollback()
         raise ShopperError("form", "This order can no longer be cancelled.")
+    session.commit()
+
+
+def lock(session: Session, order_id: int) -> models.Order:
+    """Lock an order, and read it as it is after any wait."""
+    return session.scalars(
+        select(models.Order)
+        .where(models.Order.id == order_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).one()
+
+
+def call_off(session: Session, order: models.Order, reason: str) -> int:
+    """Stop a paid order that is still here. Return what we owe.
+
+    The caller has locked the order, and saves everything together.
+    """
+    lock_stock(session, [line.variant_id for line in order.lines])
+    session.add_all(
+        models.StockMovement(
+            variant_id=line.variant_id,
+            change=line.quantity,
+            reason=models.StockReason.RETURNED,
+            note=f"Order {order.number} was cancelled",
+            order_id=order.id,
+        )
+        for line in order.lines
+    )
+    order.status = OrderStatus.CANCELLED
+    order.cancelled_at = func.now()
+    amount = refunds.left(session, order)
+    refunds.owe(session, order, amount, reason)
+    return amount
 
 
 def status_now(session: Session, order: models.Order) -> OrderStatus:
@@ -273,80 +315,36 @@ def status_now(session: Session, order: models.Order) -> OrderStatus:
     return order.status
 
 
-def line_out(line: models.OrderLine) -> schemas.OrderLineOut:
-    return schemas.OrderLineOut(
-        product=line.product,
-        name=line.name,
-        size=line.size,
-        colour=line.colour,
-        picture=line.picture,
-        price=line.price_pesewas,
-        quantity=line.quantity,
-        total=line.price_pesewas * line.quantity,
-    )
-
-
-def read(
-    session: Session, account: models.Account, number: str
-) -> schemas.OrderOut:
-    order = own(session, account, number)
-    status = status_now(session, order)
-    payment = order.payment
-    return schemas.OrderOut(
-        number=order.number,
-        status=status.value,
-        placed_at=order.created_at,
-        hold_until=order.hold_until,
-        lines=[line_out(line) for line in order.lines],
-        items=order.items_pesewas,
-        delivery=order.delivery,
-        delivery_price=order.delivery_pesewas,
-        total=order.total_pesewas,
-        address=schemas.PostalAddress.model_validate(
-            order, from_attributes=True
-        ),
-        pay_url=payment.pay_url
-        if status == OrderStatus.AWAITING_PAYMENT
-        else None,
-        refund=payment.refund.status.value if payment.refund else None,
-    )
-
-
-def history(
-    session: Session, account: models.Account
-) -> list[schemas.OrderCard]:
-    rows = session.scalars(
-        select(models.Order)
-        .where(models.Order.account_id == account.id)
-        .order_by(models.Order.id.desc())
-        .limit(50)
-    ).all()
-    return [
-        schemas.OrderCard(
-            number=order.number,
-            status=status_now(session, order).value,
-            placed_at=order.created_at,
-            total=order.total_pesewas,
-        )
-        for order in rows
-    ]
-
-
 def forget(session: Session, account: models.Account) -> None:
     """Remove a person from their orders, before the account goes.
 
     The sale is kept, because the stock and the money must still add up.
     Who bought it is not. An unpaid order is cancelled, and a payment
-    that arrives for it later is refunded.
+    that arrives for it later is refunded. A paid order that is still
+    here is cancelled too, because there is nowhere to send it.
     """
     baskets.find(session, account, None)
     mine = models.Order.account_id == account.id
     session.execute(
         update(models.Order)
         .where(mine, models.Order.status == OrderStatus.AWAITING_PAYMENT)
-        .values(status=OrderStatus.CANCELLED)
+        .values(status=OrderStatus.CANCELLED, cancelled_at=func.now())
     )
-    session.execute(
+    here = session.scalars(
+        select(models.Order)
+        .where(
+            mine,
+            models.Order.status.in_([OrderStatus.PAID, OrderStatus.PACKED]),
+        )
+        .order_by(models.Order.id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    ).all()
+    # All at once, so the variants are locked in order.
+    lock_stock(session, {ln.variant_id for o in here for ln in o.lines})
+    for order in here:
+        call_off(session, order, "The account was deleted")
+    gone = session.scalars(
         update(models.Order)
         .where(mine)
         .values(
@@ -358,4 +356,23 @@ def forget(session: Session, account: models.Account) -> None:
             town="",
             digital_address="",
         )
+        .returning(models.Order.id)
+    )
+    forget_words(session, list(gone))
+
+
+def forget_words(session: Session, order_ids: list[int]) -> None:
+    """Take a person's words out of their returns.
+
+    A return that nobody has answered ends. One that we agreed to may be
+    on its way, so it stays open.
+    """
+    theirs = models.Return.order_id.in_(order_ids)
+    session.execute(
+        update(models.Return)
+        .where(theirs, models.Return.status == ReturnStatus.ASKED)
+        .values(status=ReturnStatus.WITHDRAWN)
+    )
+    session.execute(
+        update(models.Return).where(theirs).values(note="", answer="")
     )

@@ -11,9 +11,18 @@ from contextlib import suppress
 from datetime import timedelta
 
 from sqlalchemy import extract, func, or_, select, update
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 
-from app import accounts, baskets, models, orders, paystack, schemas
+from app import (
+    accounts,
+    baskets,
+    letters,
+    models,
+    orders,
+    paystack,
+    refunds,
+    schemas,
+)
 from app.models import OrderStatus, RefundStatus
 from app.problems import ShopperError
 from app.settings import get_settings
@@ -79,8 +88,10 @@ def refuse_if_just_paid(session: Session, account: models.Account) -> None:
         )
 
 
-def settle(session: Session, number: str) -> None:
+def settle(session: Session, number: str) -> bool:
     """Ask Paystack about an order's payment and act on the answer.
+
+    Return whether this call is the one that settled it.
 
     Safe to call at any time, as often as you like and at the same
     moment. Raises OSError when Paystack does not answer.
@@ -92,7 +103,7 @@ def settle(session: Session, number: str) -> None:
     ).one_or_none()
     session.commit()
     if row is None:
-        return
+        return False
     found = paystack.look_up(number)
     session.execute(
         update(models.Payment)
@@ -101,16 +112,11 @@ def settle(session: Session, number: str) -> None:
     )
     session.commit()
     if not found or found.get("status") != "success":
-        return
+        return False
 
     account = row.account_id and session.get(models.Account, row.account_id)
     basket = baskets.find(session, account, None) if account else None
-    order = session.scalar(
-        select(models.Order)
-        .where(models.Order.id == row.id)
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    )
+    order = orders.lock(session, row.id)
     payment = session.scalar(
         select(models.Payment)
         .where(models.Payment.order_id == order.id)
@@ -119,7 +125,7 @@ def settle(session: Session, number: str) -> None:
     if payment.paid_at:
         # Someone else settled it while we waited for the lock.
         session.commit()
-        return
+        return False
     payment.paid_at = func.now()
     payment.paid_pesewas = found["amount"]
     reason = None
@@ -136,78 +142,16 @@ def settle(session: Session, number: str) -> None:
     if reason is None:
         order.status = OrderStatus.PAID
         orders.take_from_basket(session, basket, order)
+        letters.paid(session, order)
     else:
         if order.status == OrderStatus.AWAITING_PAYMENT:
             order.status = OrderStatus.EXPIRED
-        session.add(
-            models.Refund(
-                payment_id=payment.id,
-                amount_pesewas=found["amount"],
-                reason=reason,
-                status=RefundStatus.WAITING,
-            )
-        )
+        refunds.owe(session, order, found["amount"], reason)
+        letters.not_possible(session, order, found["amount"], reason)
     session.commit()
     if reason:
-        send_refunds(session)
-
-
-def send_refunds(session: Session) -> None:
-    """Send waiting refunds to Paystack.
-
-    Each one is claimed before it is sent, so two workers do not send
-    the same refund. One that fails is tried again, less and less often.
-    """
-    refund = models.Refund
-    due = or_(
-        refund.tried_at.is_(None),
-        refund.tried_at < func.now() - refund.tries * timedelta(minutes=1),
-    )
-    claimed = session.scalars(
-        update(refund)
-        .where(refund.status == RefundStatus.WAITING, due)
-        .values(tried_at=func.now(), tries=refund.tries + 1)
-        .returning(refund.id)
-    ).all()
-    session.commit()
-    for refund_id in claimed:
-        row = session.scalar(
-            select(refund)
-            .where(refund.id == refund_id)
-            .options(
-                joinedload(refund.payment).joinedload(models.Payment.order)
-            )
-        )
-        number, amount = row.payment.order.number, row.amount_pesewas
-        session.commit()
-        try:
-            paystack.refund(number, amount)
-        except OSError as error:
-            log.error("The refund for %s was not sent: %s", number, error)
-            continue
-        note_refund(session, number, RefundStatus.SENT)
-
-
-def note_refund(session: Session, number: str, status: RefundStatus) -> None:
-    """Record how a refund is going. A finished one stays finished."""
-    before = {
-        RefundStatus.SENT: [RefundStatus.WAITING],
-        RefundStatus.DONE: [RefundStatus.WAITING, RefundStatus.SENT],
-        RefundStatus.FAILED: [RefundStatus.WAITING, RefundStatus.SENT],
-    }[status]
-    session.execute(
-        update(models.Refund)
-        .where(
-            models.Refund.status.in_(before),
-            models.Refund.payment_id.in_(
-                select(models.Payment.id)
-                .join(models.Order)
-                .where(models.Order.number == number)
-            ),
-        )
-        .values(status=status)
-    )
-    session.commit()
+        refunds.send_due(session)
+    return True
 
 
 def hear(session: Session, message: dict) -> None:
@@ -219,15 +163,9 @@ def hear(session: Session, message: dict) -> None:
         case "charge.success":
             settle(session, str(data.get("reference")))
         case "refund.processed":
-            note_refund(
-                session,
-                str(data.get("transaction_reference")),
-                RefundStatus.DONE,
-            )
+            refunds.hear(session, data, RefundStatus.DONE)
         case "refund.failed":
-            number = str(data.get("transaction_reference"))
-            log.error("Paystack could not refund %s", number)
-            note_refund(session, number, RefundStatus.FAILED)
+            refunds.hear(session, data, RefundStatus.FAILED)
 
 
 def catch_up(session: Session) -> bool:
@@ -269,7 +207,8 @@ def catch_up(session: Session) -> bool:
     for number in due:
         with suppress(OSError):
             settle(session, number)
-    send_refunds(session)
+    refunds.send_due(session)
+    letters_wait = letters.send_due(session)
     more = session.scalar(
         select(
             select(payment.id).where(unpaid).exists()
@@ -279,4 +218,4 @@ def catch_up(session: Session) -> bool:
         )
     )
     session.commit()
-    return more
+    return more or letters_wait
